@@ -89,7 +89,7 @@ function RoleCard({
 }) {
   return (
     <motion.article
-      className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-2xl shadow-slate-950/30 backdrop-blur-xl"
+      className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.06] p-6 shadow-xl shadow-slate-950/30 backdrop-blur-xl"
       initial="hidden"
       transition={{ duration: 0.4 }}
       variants={cardVariants}
@@ -116,7 +116,7 @@ function RoleCard({
         ))}
       </div>
       <Link
-        className="mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-teal-500 px-5 text-sm font-black text-white shadow-lg shadow-teal-950/30 transition hover:bg-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-200"
+        className="mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-teal-500 px-5 text-sm font-black text-white shadow-lg shadow-teal-950/30 transition hover:bg-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-200"
         href={href}
       >
         <HardHat className="size-4" />

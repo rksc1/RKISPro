@@ -4,7 +4,7 @@ const classes: Record<VendorQuoteStatus, string> = {
   pending: "bg-amber-100 text-amber-800",
   approved: "bg-emerald-100 text-emerald-800",
   rejected: "bg-red-100 text-red-800",
-  selected: "bg-blue-100 text-blue-800",
+  selected: "bg-teal-100 text-teal-800",
   not_selected: "bg-slate-200 text-slate-700"
 };
 

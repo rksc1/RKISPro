@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getMarketplaceRequests } from "@/services/marketplace-request-service";
+import { getAdminDirectory } from "@/services/admin-assignment-service";
 import type { MarketplaceRequestStatus } from "@/types/auth";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +22,11 @@ export default async function AdminRequestsPage({
   await requireRole("admin");
   const filters = await searchParams;
   const status = isRequestStatus(filters.status) ? filters.status : "";
-  const requests = await getMarketplaceRequests({
+  const [requests, admins] = await Promise.all([getMarketplaceRequests({
     status,
     location: filters.location,
     serviceType: filters.serviceType
-  });
+  }), getAdminDirectory()]);
 
   return (
     <AdminLayout title="RFQ review">
@@ -133,6 +134,17 @@ export default async function AdminRequestsPage({
                     Ready for vendor distribution.
                   </span>
                 ) : null}
+                <form action="/api/admin/assignments" method="post" className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                  <input type="hidden" name="queueType" value="rfq" />
+                  <input type="hidden" name="itemId" value={request.id} />
+                  <input type="hidden" name="returnTo" value="/admin/requests" />
+                  <label className="sr-only" htmlFor={`assignee-${request.id}`}>Assign RFQ to team member</label>
+                  <select id={`assignee-${request.id}`} name="assignedTo" className="min-h-10 rounded-md border border-line bg-white px-3 text-xs font-semibold text-slate-700" defaultValue="" required>
+                    <option value="" disabled>Assign owner…</option>
+                    {admins.map((admin) => <option key={admin.id} value={admin.id}>{admin.name} · {admin.email}</option>)}
+                  </select>
+                  <Button type="submit" variant="secondary" size="sm">Assign RFQ</Button>
+                </form>
               </div>
             </div>
           </Card>

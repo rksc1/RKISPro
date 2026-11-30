@@ -126,10 +126,10 @@ export function ThreeDCadShowcase() {
           {/* Card 3: Engineering CAD / 2D Drawings */}
           <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-6 flex flex-col justify-between hover:border-teal-500/40 transition">
             <div>
-              <div className="size-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-5">
+              <div className="size-11 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400 mb-5">
                 <Layers className="size-5" />
               </div>
-              <span className="text-[11px] font-mono font-bold text-blue-400 uppercase tracking-wider">
+              <span className="text-[11px] font-mono font-bold text-teal-400 uppercase tracking-wider">
                 Option 03 · For Industrial Buyers
               </span>
               <h3 className="text-lg font-bold text-white mt-1">
@@ -140,11 +140,11 @@ export function ThreeDCadShowcase() {
               </p>
               <ul className="mt-4 space-y-1.5 text-xs text-slate-400">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 text-blue-400" />
+                  <CheckCircle2 className="size-3.5 text-teal-400" />
                   <span>STEP, DXF, DWG, PDF supported</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 text-blue-400" />
+                  <CheckCircle2 className="size-3.5 text-teal-400" />
                   <span>Private drawing and file review workflow</span>
                 </li>
               </ul>

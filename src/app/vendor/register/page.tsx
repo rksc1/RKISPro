@@ -5,7 +5,7 @@ import { VendorTypeSelector } from "@/components/ui/VendorTypeSelector";
 export default function VendorRegisterPage() {
   return (
     <AuthBackground>
-      <div className="w-full max-w-3xl rounded-3xl border border-white/10 bg-white/[0.07] p-6 shadow-2xl shadow-slate-950/40 backdrop-blur-xl sm:p-8">
+      <div className="w-full max-w-3xl rounded-xl border border-white/10 bg-white/[0.07] p-6 shadow-xl shadow-slate-950/40 backdrop-blur-xl sm:p-8">
         <Link className="text-sm font-semibold text-teal-300 hover:text-teal-200" href="/auth">
           Back to role selection
         </Link>

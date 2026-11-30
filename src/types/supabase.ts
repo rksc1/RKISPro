@@ -277,6 +277,49 @@ export type Database = {
         };
         Relationships: [];
       };
+      admin_queue_assignments: {
+        Row: {
+          id: string;
+          queue_type: string;
+          item_id: string;
+          assigned_to: string;
+          assigned_by: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          queue_type: string;
+          item_id: string;
+          assigned_to: string;
+          assigned_by: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          queue_type?: string;
+          item_id?: string;
+          assigned_to?: string;
+          assigned_by?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "admin_queue_assignments_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "admins";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admin_queue_assignments_assigned_by_fkey";
+            columns: ["assigned_by"];
+            isOneToOne: false;
+            referencedRelation: "admins";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
       marketplace_requests: {
         Row: {
           id: string;

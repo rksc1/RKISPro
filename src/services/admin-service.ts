@@ -69,6 +69,17 @@ async function countOverdueMilestones() {
   return new Set(data.map((m: { project_id: string }) => m.project_id)).size;
 }
 
+async function countMilestones(status: "in_review") {
+  const supabase = getSupabase();
+  const { count, error } = await supabase
+    .from("project_milestones")
+    .select("id", { count: "exact", head: true })
+    .eq("status", status);
+
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 async function countPendingQuickBookings() {
   const supabase = getSupabase();
   const { count, error } = await supabase
@@ -84,28 +95,33 @@ export async function getAdminDashboardStats() {
   const [
     totalCustomers,
     totalVendors,
+    auditedVendors,
     pendingVendorApprovals,
     rfqIntakeQueue,
     vendorMatchingQueue,
     quoteReviewQueue,
     projectRiskQueue,
     paymentQueue,
-    quickBookingQueue
+    quickBookingQueue,
+    qcReviewQueue
   ] = await Promise.all([
     countCustomers(),
     countVendors(),
+    countVendors("Approved"),
     countVendors("Pending"),
     countMarketplaceRequests("Pending"),
     countMarketplaceRequests("Approved"),
     countVendorQuotes("pending"),
     countOverdueMilestones(),
     countPayments("pending"),
-    countPendingQuickBookings()
+    countPendingQuickBookings(),
+    countMilestones("in_review")
   ]);
 
   return {
     totalCustomers,
     totalVendors,
+    auditedVendors,
     pendingVendorApprovals,
     rfqIntakeQueue,
     vendorMatchingQueue,
@@ -113,7 +129,8 @@ export async function getAdminDashboardStats() {
     vendorVerificationQueue: pendingVendorApprovals,
     projectRiskQueue,
     paymentQueue,
-    quickBookingQueue
+    quickBookingQueue,
+    qcReviewQueue
   };
 }
 

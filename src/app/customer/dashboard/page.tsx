@@ -198,17 +198,17 @@ export default async function CustomerDashboardPage() {
             className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-md"
           >
             <div>
-              <div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700 border border-teal-100">
                 <Calculator className="size-5" />
               </div>
-              <h3 className="mt-3.5 font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+              <h3 className="mt-3.5 font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
                 Cost & Lead-Time Estimator
               </h3>
               <p className="mt-1 text-xs text-slate-500 leading-relaxed">
                 Get an indicative planning range for common fabrication and machining work.
               </p>
             </div>
-            <div className="mt-4 flex items-center text-xs font-bold text-blue-600">
+            <div className="mt-4 flex items-center text-xs font-bold text-teal-700">
               <span>Calculate Estimate</span>
               <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-1" />
             </div>
@@ -219,17 +219,17 @@ export default async function CustomerDashboardPage() {
             className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-md"
           >
             <div>
-              <div className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
                 <Building2 className="size-5" />
               </div>
-              <h3 className="mt-3.5 font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+              <h3 className="mt-3.5 font-bold text-slate-900 group-hover:text-slate-700 transition-colors">
                 Audited Contractor Directory
               </h3>
               <p className="mt-1 text-xs text-slate-500 leading-relaxed">
                 Browse approved workshops and filter by capability and city.
               </p>
             </div>
-            <div className="mt-4 flex items-center text-xs font-bold text-indigo-600">
+            <div className="mt-4 flex items-center text-xs font-bold text-slate-700">
               <span>Browse Workshops</span>
               <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-1" />
             </div>

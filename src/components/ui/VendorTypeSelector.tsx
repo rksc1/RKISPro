@@ -61,7 +61,7 @@ export function VendorTypeSelector() {
       <AnimatePresence mode="wait">
         <motion.div
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-white/10 bg-slate-950/45 p-4"
+          className="rounded-xl border border-white/10 bg-slate-950/45 p-4"
           exit={{ opacity: 0, y: -8 }}
           initial={{ opacity: 0, y: 8 }}
           key={type}
@@ -115,7 +115,7 @@ function VendorTypeButton({
 }) {
   return (
     <button
-      className={`rounded-3xl border p-4 text-left transition ${active ? "border-teal-300/50 bg-teal-400/10 text-white shadow-lg shadow-teal-950/20" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/20 hover:bg-white/[0.07]"}`}
+      className={`rounded-xl border p-4 text-left transition ${active ? "border-teal-300/50 bg-teal-400/10 text-white shadow-lg shadow-teal-950/20" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/20 hover:bg-white/[0.07]"}`}
       aria-pressed={active}
       onClick={onClick}
       type="button"

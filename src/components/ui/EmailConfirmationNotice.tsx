@@ -47,7 +47,7 @@ export function EmailConfirmationNotice({
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className={`${compact ? "mt-5" : "w-full max-w-xl"} rounded-3xl border border-white/10 bg-white/[0.07] p-6 text-center shadow-2xl shadow-slate-950/40 backdrop-blur-xl sm:p-8`}
+      className={`${compact ? "mt-5" : "w-full max-w-xl"} rounded-xl border border-white/10 bg-white/[0.07] p-6 text-center shadow-xl shadow-slate-950/40 backdrop-blur-xl sm:p-8`}
       initial={{ opacity: 0, y: 16 }}
       transition={{ duration: 0.4 }}
     >
@@ -72,7 +72,7 @@ export function EmailConfirmationNotice({
       <form className="mt-6 grid gap-3 text-left" onSubmit={resend}>
         <AuthField defaultValue={email} label="Email" name="email" type="email" required />
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-white/10 px-5 text-sm font-bold text-white/80 transition hover:border-teal-300/40 hover:text-teal-300 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 px-5 text-sm font-bold text-white/80 transition hover:border-teal-300/40 hover:text-teal-300 disabled:cursor-not-allowed disabled:opacity-70"
           disabled={loading}
           type="submit"
         >
@@ -84,7 +84,7 @@ export function EmailConfirmationNotice({
       {message ? <p className="mt-4 text-sm font-semibold text-teal-200">{message}</p> : null}
       {error ? <p className="mt-4 text-sm font-semibold text-red-200">{error}</p> : null}
 
-      <Link className="mt-6 inline-flex min-h-11 items-center justify-center rounded-2xl bg-teal-500 px-5 text-sm font-black text-white hover:bg-teal-400" href="/auth?mode=login">
+      <Link className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-500 px-5 text-sm font-black text-white hover:bg-teal-400" href="/auth?mode=login">
         Go to Login
       </Link>
     </motion.div>

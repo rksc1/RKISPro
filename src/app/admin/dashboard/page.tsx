@@ -1,4 +1,5 @@
 import { requireRole } from "@/lib/auth/require-role";
+import { getAdminQueueAssignments } from "@/services/admin-assignment-service";
 import Link from "next/link";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Card } from "@/components/ui/Card";
@@ -20,14 +21,18 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
-  await requireRole("admin");
-  const stats = await getAdminDashboardStats();
+  const session = await requireRole("admin");
+  const [stats, myAssignments] = await Promise.all([
+    getAdminDashboardStats(),
+    getAdminQueueAssignments(session.id).catch(() => [])
+  ]);
+  const refreshedAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
 
   const pipelineStages = [
     { id: "intake", name: "1. Intake Review", count: stats.rfqIntakeQueue, href: "/admin/requests?status=Pending" },
     { id: "matching", name: "2. Shop Matching", count: stats.vendorMatchingQueue, href: "/admin/requests?status=Approved" },
     { id: "quotes", name: "3. Quote Audit", count: stats.quoteReviewQueue, href: "/admin/quotes" },
-    { id: "projects", name: "4. Execution & QC", count: stats.projectRiskQueue, href: "/admin/projects?status=in_progress" },
+    { id: "projects", name: "4. Execution & QC", count: stats.projectRiskQueue + stats.qcReviewQueue, href: "/admin/projects?status=in_progress" },
     { id: "finance", name: "5. Payment Controls", count: stats.paymentQueue, href: "/admin/finance" },
   ];
 
@@ -87,6 +92,15 @@ export default async function AdminDashboardPage() {
       color: "rose",
     },
     {
+      label: "QC Reviews Awaiting Sign-off",
+      value: stats.qcReviewQueue,
+      note: "Review milestone evidence and record the gate decision",
+      href: "/admin/projects?status=in_progress",
+      urgent: stats.qcReviewQueue > 0,
+      icon: ShieldCheck,
+      color: "teal",
+    },
+    {
       label: "Milestone Payment Releases",
       value: stats.paymentQueue,
       note: "Pending releases after QC and finance review",
@@ -113,10 +127,10 @@ export default async function AdminDashboardPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
             <span>Audited Workshops</span>
-            <Building2 className="size-4 text-indigo-600" />
+            <Building2 className="size-4 text-teal-700" />
           </div>
-          <p className="mt-2 text-2xl font-black text-slate-900">{stats.totalVendors}</p>
-          <p className="mt-1 text-[11px] text-slate-400">Machine shops &amp; fabricators</p>
+          <p className="mt-2 text-2xl font-black text-slate-900">{stats.auditedVendors}</p>
+          <p className="mt-1 text-[11px] text-slate-400">Approved workshops in the network</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -134,11 +148,31 @@ export default async function AdminDashboardPage() {
             <AlertTriangle className="size-4 text-rose-600" />
           </div>
           <p className="mt-2 text-2xl font-black text-rose-700">
-            {stats.rfqIntakeQueue + stats.quickBookingQueue + stats.projectRiskQueue}
+            {stats.rfqIntakeQueue + stats.quickBookingQueue + stats.projectRiskQueue + stats.qcReviewQueue}
           </p>
           <p className="mt-1 text-[11px] text-slate-400">Items requiring operations action</p>
         </div>
       </div>
+
+      <section className="ui-panel grid gap-4 p-4 sm:p-5" aria-labelledby="my-queue-title">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="ui-eyebrow">Team ownership</p>
+            <h2 id="my-queue-title" className="mt-1 text-lg font-bold text-slate-900">My assigned queue</h2>
+          </div>
+          <span className="text-xs text-slate-500">{myAssignments.length} assigned item{myAssignments.length === 1 ? "" : "s"}</span>
+        </div>
+        {myAssignments.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No queue items are assigned to you yet. Assign an RFQ from the review queue to start.</p>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-3">
+            {(["rfq", "vendor_audit", "quote", "qc", "payment", "quick_booking"] as const).map((queueType) => {
+              const count = myAssignments.filter((item) => item.queue_type === queueType).length;
+              return <div key={queueType} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3"><span className="block text-[10px] font-bold uppercase tracking-wide text-slate-500">{queueType.replace("_", " ")}</span><strong className="mt-1 block text-xl text-slate-900">{count}</strong></div>;
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Interactive 5-Stage Procurement Pipeline Navigator */}
       <Card>
@@ -148,7 +182,7 @@ export default async function AdminDashboardPage() {
             <p className="text-xs text-slate-500">Click any stage to jump directly into the active operations queue.</p>
           </div>
           <span className="text-xs font-mono font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200">
-            Live Queue Tracker
+            Snapshot · {refreshedAt}
           </span>
         </div>
 

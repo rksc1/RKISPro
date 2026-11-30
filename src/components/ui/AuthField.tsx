@@ -12,7 +12,7 @@ export function AuthField({ label, id, className = "", ...props }: AuthFieldProp
       {label}
       <input
         id={inputId}
-        className={`min-h-11 rounded-2xl border border-white/10 bg-slate-950/55 px-4 text-sm font-normal text-white outline-none transition placeholder:text-slate-500 focus:border-teal-300 focus:ring-2 focus:ring-teal-300/20 ${className}`}
+        className={`ui-control min-h-11 border-white/10 bg-slate-950/55 text-white placeholder:text-slate-500 focus:border-teal-300 focus:ring-teal-300/20 ${className}`}
         {...props}
       />
     </label>

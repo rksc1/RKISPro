@@ -79,7 +79,7 @@ export function UnifiedLoginForm({
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-xl rounded-3xl border border-white/10 bg-white/[0.07] p-6 shadow-2xl shadow-slate-950/40 backdrop-blur-xl sm:p-8"
+      className="w-full max-w-xl rounded-xl border border-white/10 bg-white/[0.07] p-6 shadow-xl shadow-slate-950/40 backdrop-blur-xl sm:p-8"
       initial={{ opacity: 0, y: 16 }}
       transition={{ duration: 0.4 }}
     >
@@ -123,7 +123,7 @@ export function UnifiedLoginForm({
           {showPassword ? "Hide password" : "Show password"}
         </button>
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-teal-500 px-5 text-sm font-black text-white shadow-lg shadow-teal-950/30 transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal-500 px-5 text-sm font-black text-white shadow-lg shadow-teal-950/30 transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-70"
           disabled={loading}
           type="submit"
         >

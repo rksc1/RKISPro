@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 
 const statusClasses = {
   Sent: "bg-amber-100 text-amber-800",
-  Viewed: "bg-blue-100 text-blue-800",
+  Viewed: "bg-teal-100 text-teal-800",
   Quoted: "bg-emerald-100 text-emerald-800",
-  awarded: "bg-indigo-100 text-indigo-800"
+  awarded: "bg-teal-100 text-teal-800"
 };
 
 export default async function VendorRfqsPage() {
