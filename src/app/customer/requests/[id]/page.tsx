@@ -44,7 +44,7 @@ export default async function CustomerRequestDetailPage({
     { label: "Engineering Vetting", done: request.status !== "Pending" },
     { label: "Contractor Matching", done: ["Distributed", "quotes_ready", "awarded"].includes(request.status) },
     { label: "Quotes Ready", done: isQuotesReady || isAwarded },
-    { label: "Awarded & Escrow", done: isAwarded }
+    { label: "Awarded & terms set", done: isAwarded }
   ];
 
   return (
@@ -222,10 +222,10 @@ export default async function CustomerRequestDetailPage({
             <div className="mt-6 rounded-xl border border-teal-200/80 bg-teal-50/40 p-4">
               <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-900">
                 <ShieldCheck className="size-4 text-teal-600" />
-                RKISPro Escrow Protection
+                RKISPro payment controls
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-teal-800">
-                When you award this requirement to a matched contractor, your advance is held in escrow and released only as milestones are verified and approved by you.
+                When you award this requirement, RKISPro records the agreed purchase-order terms and inspection checkpoints. Workshop payments follow approved evidence and finance records.
               </p>
             </div>
           </Card>

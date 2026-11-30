@@ -38,11 +38,10 @@
   .hero,.section { grid-template-columns: minmax(0,1fr); gap: 2rem; }
   .sheet { width: 100%; max-width: 32rem; }
 }
-.visual { position: relative; padding-bottom: 3rem; }
-.photo img { width: 100%; height: 360px; object-fit: cover; }
-.photo figcaption { font-size: .65rem; color: #4a5951; padding: .4rem 0; }
-.photo a { text-decoration: underline; }
-.visual .sheet { width: 45%; margin: -5rem 0 0 auto; position: relative; border: 5px solid #f7f6f0; }
+.visual { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(190px, .75fr); align-items: end; gap: 1rem; }
+.photo { min-width: 0; }
+.photo img { display: block; width: 100%; height: 360px; object-fit: cover; }
+.visual .sheet { width: 100%; margin: 0; position: relative; }
 .visual .sheet figcaption { padding: .5rem; font-size: .65rem; }
 .visual .sheet figcaption span { font-size: .55rem; }
 .visual .plot { aspect-ratio: 1.5; }
@@ -54,5 +53,8 @@
 .serviceNav a { text-decoration:underline; text-underline-offset:4px; padding:.4rem 0; }
 .section[id] { scroll-margin-top: 6rem; }
 .serviceLink { margin-top: 1.4rem; font-weight:600; color:#204e40; }
-@media(max-width:760px) { .photo img { height:280px; } .visual { padding-bottom:0; } }
-@media(max-width:760px) { .visual .sheet { margin-top:1rem; width:60%; } }
+@media(max-width:760px) {
+  .visual { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .photo img { height: 280px; }
+  .visual .sheet { width: 100%; }
+}

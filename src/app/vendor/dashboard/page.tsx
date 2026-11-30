@@ -60,9 +60,9 @@ export default async function VendorDashboardPage() {
       icon: Clock,
     },
     {
-      label: "Pending Escrow Payouts",
+      label: "Pending milestone payouts",
       value: `₹${finance.stats.pendingPayouts.toLocaleString("en-IN")}`,
-      note: "Held in escrow; released upon QC sign-off",
+      note: "Released against approved QC and finance records",
       href: "/vendor/finance",
       icon: Coins,
     },

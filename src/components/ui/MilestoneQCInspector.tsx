@@ -42,7 +42,7 @@ export function CustomerMilestoneQCReview({
             <ShieldCheck className="size-4" />
           </div>
           <h4 className="text-sm font-bold text-slate-900">
-            Milestone Inspection & Escrow Clearance Gate
+            Milestone inspection and payment release gate
           </h4>
         </div>
         <span className="text-xs font-bold text-amber-700 bg-amber-100/70 px-2.5 py-0.5 rounded-full border border-amber-200">
@@ -51,7 +51,7 @@ export function CustomerMilestoneQCReview({
       </div>
 
       <p className="mt-3 text-xs text-slate-600 leading-relaxed">
-        The contractor has submitted this milestone for inspection sign-off. Please review the attached test certificates, dimensional reports, and shop-floor photos before approving escrow disbursement.
+        The contractor has submitted this milestone for inspection sign-off. Review the attached test certificates, dimensional reports, and shop-floor photos before approving the associated payment release.
       </p>
 
       {/* QC Description / Checks logged */}
@@ -115,7 +115,7 @@ export function CustomerMilestoneQCReview({
             required
           />
           <span className="leading-snug">
-            I confirm that I (or my plant inspection engineer) have reviewed the milestone deliverables, dimensional compliance, and test certificates. I authorize the release of associated milestone escrow funds.
+            I confirm that I (or my plant inspection engineer) have reviewed the milestone deliverables, dimensional compliance, and test certificates. I authorize the associated milestone payment release.
           </span>
         </label>
 

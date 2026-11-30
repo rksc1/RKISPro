@@ -23,14 +23,14 @@ export default async function CustomerEstimatorPage() {
               <div className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
                 <ShieldCheck className="size-5" />
               </div>
-              <h3 className="mt-3 font-bold text-slate-900">Escrow Price Lock</h3>
+              <h3 className="mt-3 font-bold text-slate-900">Clear purchase-order terms</h3>
               <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                When a contractor quote is accepted, your mobilization advance is held in our nodal escrow account and only released as milestones pass your inspection sign-off.
+                When a workshop quote is accepted, RKISPro records the agreed purchase-order terms and releases payments against approved milestones and inspection evidence.
               </p>
             </div>
             <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-teal-700">
               <CheckCircle2 className="size-4" />
-              Zero Financial Risk
+              Evidence-led payment review
             </div>
           </Card>
 
@@ -39,14 +39,14 @@ export default async function CustomerEstimatorPage() {
               <div className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
                 <Zap className="size-5" />
               </div>
-              <h3 className="mt-3 font-bold text-slate-900">3–5 Competitive Bids</h3>
+              <h3 className="mt-3 font-bold text-slate-900">Matched workshop options</h3>
               <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                RKISPro engineers distribute your requirement to 3–5 pre-screened local contractors with audited machinery, ensuring competitive market pricing.
+                RKISPro engineers review your requirement and share it with suitable local workshops based on capability, location and approval status.
               </p>
             </div>
             <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-teal-700">
               <CheckCircle2 className="size-4" />
-              24-Hour Turnaround Target
+              Review timeline by requirement
             </div>
           </Card>
 

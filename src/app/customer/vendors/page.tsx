@@ -35,7 +35,7 @@ const popularServices = [
   "Maintenance"
 ];
 
-const popularCities = ["All Cities", "Bilaspur", "Raipur", "Korba", "Durg", "Pune", "Bengaluru"];
+const popularCities = ["All Cities", "Bilaspur", "Raipur", "Korba", "Durg"];
 
 export default async function CustomerVendorsDirectoryPage({
   searchParams
@@ -71,13 +71,13 @@ export default async function CustomerVendorsDirectoryPage({
           <div className="relative z-10 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-400/10 px-3 py-1 text-xs font-semibold text-teal-300 ring-1 ring-teal-400/20">
               <ShieldCheck className="size-3.5 text-teal-400" />
-              100% Verified Industrial Facilities
+              Audited workshop network
             </span>
             <h1 className="mt-3 font-display text-2xl font-black text-white sm:text-3xl">
               Audited Fabricators, CNC Centers & Specialists
             </h1>
             <p className="mt-2 text-sm text-slate-300 leading-relaxed sm:text-base">
-              Browse pre-screened manufacturing workshops with inspected machinery, verified GST, and audited technical workforce. Every engagement is protected by RKISPro milestone escrow.
+              Browse workshops with reviewed capabilities, approval status and job-fit information. Payment terms and inspections are agreed for each work order.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-4 text-xs font-medium text-slate-300">
@@ -91,7 +91,7 @@ export default async function CustomerVendorsDirectoryPage({
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="size-4 text-teal-400" />
-                Milestone Escrow Clearance
+                Job-specific payment terms
               </span>
             </div>
           </div>

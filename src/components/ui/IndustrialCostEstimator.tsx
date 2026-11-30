@@ -65,7 +65,7 @@ const siteServices = [
 const serviceUrgencies = [
   { id: "normal", label: "Normal (Scheduled 24–48h)", multiplier: 1.0, sla: "24–48 Hours" },
   { id: "urgent", label: "Urgent (Same-Day Visit)", multiplier: 1.25, sla: "4–8 Hours" },
-  { id: "emergency", label: "Emergency Breakdown (< 4h)", multiplier: 1.5, sla: "2–4 Hours" }
+  { id: "emergency", label: "Emergency breakdown support", multiplier: 1.5, sla: "By review" }
 ];
 
 function formatRupee(amount: number) {
@@ -208,7 +208,7 @@ export function IndustrialCostEstimator() {
             Industrial Cost & Turnaround Estimator
           </h2>
           <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-            Instant indicative pricing calculated from Indian industrial clusters (MSME & MIDC benchmarks).
+            Indicative planning ranges based on the details you provide; final terms are confirmed after technical review.
           </p>
         </div>
 
@@ -467,7 +467,7 @@ export function IndustrialCostEstimator() {
                 Benchmark Estimate
               </span>
               <span className="text-[10px] font-bold text-teal-700 bg-teal-100/70 px-2 py-0.5 rounded-full">
-                Guaranteed Escrow
+                Terms recorded per work order
               </span>
             </div>
 
@@ -495,7 +495,7 @@ export function IndustrialCostEstimator() {
                     <span className="text-[10px] font-bold text-slate-400 uppercase">Quotes Expected</span>
                     <div className="mt-1 flex items-center gap-1 text-sm font-bold text-slate-900">
                       <Coins className="size-3.5 text-teal-600" />
-                      <span>3–5 Bids</span>
+                      <span>Matched options</span>
                     </div>
                   </div>
                 </div>
@@ -573,7 +573,7 @@ export function IndustrialCostEstimator() {
                   <span className="text-[10px] font-bold text-slate-400 uppercase">Response SLA</span>
                   <div className="mt-1 flex items-center gap-1.5 text-sm font-bold text-teal-800">
                     <Zap className="size-4 text-teal-600" />
-                    <span>{serviceEstimate.sla} Dispatch Guaranteed</span>
+                    <span>{serviceEstimate.sla} support review</span>
                   </div>
                 </div>
 
@@ -591,7 +591,7 @@ export function IndustrialCostEstimator() {
           </div>
 
           <div className="mt-4 border-t border-slate-200/70 pt-3 text-[11px] text-slate-400 text-center">
-            Zero commitment · 100% Escrow Protection on final project award
+            Planning estimate · payment and inspection terms confirmed per work order
           </div>
         </div>
       </div>

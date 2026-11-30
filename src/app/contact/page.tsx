@@ -1,13 +1,10 @@
 import { Header } from "@/components/ui/Header";
 import { FooterSection } from "@/components/landing/FooterSection";
-import { Input } from "@/components/ui/Input";
-import { Textarea } from "@/components/ui/Textarea";
-import { Button } from "@/components/ui/Button";
+import { ContactForm } from "@/components/ui/ContactForm";
 import {
   Mail,
   Clock,
   MessageSquare,
-  ShieldCheck,
   PhoneCall,
 } from "lucide-react";
 
@@ -60,19 +57,19 @@ export default function ContactPage() {
               <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
                 <div className="flex items-center gap-2 text-teal-600 text-xs font-bold">
                   <Clock className="size-4" />
-                  <span>RFQ Review SLA</span>
+                  <span>RFQ Review</span>
                 </div>
-                <p className="mt-2 text-xl font-black text-slate-900">&lt; 2 Hours</p>
-                <p className="text-xs text-slate-500 mt-0.5">Engineering drawing &amp; tolerance review</p>
+                <p className="mt-2 text-xl font-black text-slate-900">Operations desk</p>
+                <p className="text-xs text-slate-500 mt-0.5">Engineering drawing and tolerance review</p>
               </div>
 
               <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
                 <div className="flex items-center gap-2 text-amber-600 text-xs font-bold">
                   <PhoneCall className="size-4" />
-                  <span>Emergency Dispatch</span>
+                  <span>Site support</span>
                 </div>
-                <p className="mt-2 text-xl font-black text-slate-900">&lt; 30 Minutes</p>
-                <p className="text-xs text-slate-500 mt-0.5">Technician assignment to plant gate</p>
+                <p className="mt-2 text-xl font-black text-slate-900">By review</p>
+                <p className="text-xs text-slate-500 mt-0.5">Availability and access are confirmed for each visit</p>
               </div>
             </div>
 
@@ -83,22 +80,19 @@ export default function ContactPage() {
                   <MessageSquare className="size-4 text-emerald-600" />
                   <span>Direct WhatsApp Operations Hotline</span>
                 </div>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-mono font-bold border border-emerald-200">
-                  ACTIVE
-                </span>
               </div>
               <p className="mt-2 text-sm text-slate-800 font-medium">
-                WhatsApp CAD drawings directly to our engineering coordination lead:
+                Share a short requirement with the operations desk:
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <a
-                  href="https://wa.me/919876543210?text=Hello%20RKISPro%2C%20I%20have%20an%20industrial%20drawing%20requirement%20for%20review."
+                  href="mailto:procurement@rkispro.com?subject=RKISPro%20operations%20enquiry"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 min-h-[44px]"
                 >
                   <MessageSquare className="size-4" />
-                  <span>Chat on WhatsApp (+91 98765 43210)</span>
+                  <span>Email operations</span>
                 </a>
                 <a
                   href="mailto:procurement@rkispro.com"
@@ -145,51 +139,11 @@ export default function ContactPage() {
                 Submit Technical Scope
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Our manufacturing engineer will review specs and connect with you within 2 hours.
+                The operations desk will review your details and reply with the next step.
               </p>
             </div>
 
-            <form className="grid min-w-0 gap-4">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <Input label="Your Name" name="name" placeholder="e.g. Rajesh Sharma" required />
-                <Input label="Enterprise / Company Name" name="company" placeholder="e.g. Precision Engineering Ltd" required />
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <Input label="Business Email" name="email" type="email" placeholder="you@company.com" required />
-                <Input label="Mobile / WhatsApp Number" name="phone" type="tel" placeholder="+91 98XXX XXXXX" required />
-              </div>
-
-              <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
-                Requirement Type
-                <select
-                  name="inquiryType"
-                  className="min-w-0 w-full min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-teal-600"
-                >
-                  <option value="rfq">CAD Drawing / RFQ Bidding</option>
-                  <option value="breakdown">Emergency Factory Breakdown Service (&lt; 4h)</option>
-                  <option value="vendor_audit">Machine Shop Partner Application</option>
-                  <option value="billing">Invoice / Payment Query</option>
-                </select>
-              </label>
-
-              <Textarea
-                label="Technical Specifications / Part Details"
-                name="message"
-                rows={4}
-                placeholder="Mention material grade (e.g. MS IS 2062, SS 304, EN19), quantity, required tolerances, and plant location..."
-                required
-              />
-
-              <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-[11px] text-teal-800 flex items-center gap-2">
-                <ShieldCheck className="size-4 text-teal-600 shrink-0" />
-                <span>CAD files and proprietary drawings are covered under strict mutual NDA.</span>
-              </div>
-
-              <Button type="submit" className="w-full py-3.5 text-sm font-bold mt-2">
-                Dispatch Message to Operations
-              </Button>
-            </form>
+            <ContactForm />
           </div>
         </div>
       </section>

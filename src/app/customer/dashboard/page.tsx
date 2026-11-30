@@ -82,8 +82,8 @@ export default async function CustomerDashboardPage() {
     },
     {
       label: "Audited Machine Shops",
-      value: "50+",
-      note: "Verified in MIDC & Peenya clusters",
+      value: "—",
+      note: "Available workshops depend on your job and location",
       href: "/customer/vendors",
     },
   ];
@@ -181,7 +181,7 @@ export default async function CustomerDashboardPage() {
                 Cost & Lead-Time Estimator
               </h3>
               <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                Get instant benchmark rates for MS, SS 304 fabrication &amp; CNC machining hours.
+                Get an indicative planning range for common fabrication and machining work.
               </p>
             </div>
             <div className="mt-4 flex items-center text-xs font-bold text-blue-600">
@@ -202,7 +202,7 @@ export default async function CustomerDashboardPage() {
                 Audited Contractor Directory
               </h3>
               <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                Browse 50+ machine shops filtered by VMC axes, laser tonnage, and city cluster.
+                Browse approved workshops and filter by capability and city.
               </p>
             </div>
             <div className="mt-4 flex items-center text-xs font-bold text-indigo-600">
@@ -279,7 +279,7 @@ export default async function CustomerDashboardPage() {
                     <span>•</span>
                     <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                       <ShieldCheck className="size-3.5" />
-                      4-Gate QC Active
+                      Three-gate QC active
                     </span>
                   </div>
                 </div>
@@ -410,7 +410,7 @@ export default async function CustomerDashboardPage() {
                 <FileText className="mx-auto size-8 text-slate-400" />
                 <h3 className="mt-2 text-sm font-bold text-slate-900">No Requirements Posted</h3>
                 <p className="mt-1 text-xs text-slate-500">
-                  Post your technical drawing or CAD file to receive 3–5 matched contractor bids.
+                  Post your technical drawing or CAD file to receive suitable workshop matches.
                 </p>
                 <div className="mt-4">
                   <Button href="/customer/request/new" className="text-xs py-1.5 px-4">

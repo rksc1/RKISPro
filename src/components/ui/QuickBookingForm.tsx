@@ -23,9 +23,9 @@ function Section({ title, helper, children }: { title: string; helper: string; c
 }
 
 const urgencyMeta: Record<string, { badge: string; desc: string }> = {
-  normal: { badge: "Standard", desc: "Response within 24–48 hours" },
+  normal: { badge: "Standard", desc: "Response timeline confirmed after review" },
   urgent: { badge: "High Priority", desc: "Same-day response & site coordination" },
-  emergency: { badge: "Immediate Dispatch", desc: "Critical breakdown support within 2–4 hours" }
+  emergency: { badge: "Emergency review", desc: "Critical breakdown support subject to site and workshop availability" }
 };
 
 export function QuickBookingForm() {

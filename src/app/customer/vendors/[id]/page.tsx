@@ -225,10 +225,10 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
               <div className="mt-5 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3.5 text-xs text-teal-900 leading-relaxed">
                 <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-teal-950">
                   <Lock className="size-3.5 text-teal-700" />
-                  Escrow Protected
+                  Payment terms recorded
                 </div>
                 <p className="mt-1">
-                  100% of payments are held in RKISPro Nodal Escrow and only released upon your milestone inspection sign-off.
+                  Payment terms and inspection checkpoints are recorded in the work order; releases follow the agreed evidence and finance process.
                 </p>
               </div>
             </Card>

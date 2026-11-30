@@ -29,7 +29,7 @@ export default function HomePage() {
                 <Link href="/vendor/register">Register a workshop <ArrowUpRight size={16} /></Link>
               </div>
             </div>
-            <div className={styles.visual}><figure className={styles.photo}><Image src="/images/workshop-lathe.jpg" width={1400} height={946} priority alt="Manual lathe, metal stock and machining swarf in a workshop" /><figcaption>Illustrative workshop photograph / <a href="https://unsplash.com/photos/bFAhAcnJa_Y">Unsplash</a></figcaption></figure><figure className={styles.sheet} aria-label="Illustrative workshop drawing of a rectangular mounting plate with four fixing holes">
+            <div className={styles.visual}><figure className={styles.photo}><Image src="/images/workshop-lathe.jpg" width={1400} height={946} priority alt="Manual lathe, metal stock and machining swarf in a workshop" /></figure><figure className={styles.sheet} aria-label="Illustrative workshop drawing of a rectangular mounting plate with four fixing holes">
               <div className={styles.plot} aria-hidden="true">
                 <div className={styles.part}>
                   <span className={styles.width}>160</span><span className={styles.height}>90</span>

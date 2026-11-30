@@ -35,9 +35,9 @@ export function EscrowStepper({
       status: isAwarded && !hasProformaInvoice ? "current" : "complete"
     },
     {
-      id: "escrow_deposit",
-      title: "2. Mobilization Escrow",
-      description: advancePaid ? "Advance Secured in Escrow" : "Awaiting Advance Clearance",
+      id: "payment_deposit",
+      title: "2. Mobilization payment",
+      description: advancePaid ? "Advance recorded" : "Awaiting advance clearance",
       status: advancePaid ? "complete" : isAwarded && hasProformaInvoice ? "current" : isAwarded ? "upcoming" : "complete"
     },
     {
@@ -67,11 +67,11 @@ export function EscrowStepper({
           <div className="flex size-7 items-center justify-center rounded-lg bg-teal-600 text-white shadow-2xs">
             <ShieldCheck className="size-4" />
           </div>
-          <h2 className="text-base font-bold text-slate-900">RKISPro Escrow Protection Lifecycle</h2>
+          <h2 className="text-base font-bold text-slate-900">RKISPro milestone payment controls</h2>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800">
           <Lock className="size-3.5 text-teal-600" />
-          Funds protected in nodal escrow account
+          Payments follow agreed terms and inspection evidence
         </span>
       </div>
 

@@ -16,7 +16,7 @@ import {
 const comparisonPillars = [
   {
     problem: "20+ persistent telecaller spam calls within hours of posting on open directories.",
-    solution: "Zero spam calls. Your engineering drawings are shared strictly with 3–5 pre-audited machine shops under NDA.",
+    solution: "Your engineering drawings are shared only with suitable, approved workshops under the applicable NDA and job terms.",
     icon: Lock,
   },
   {
