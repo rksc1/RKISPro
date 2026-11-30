@@ -1,3 +1,4 @@
+begin;
 -- Migration: Add Verified Badge & Audit System
 -- Date: 2026-11-24
 
@@ -30,3 +31,8 @@ CREATE TABLE IF NOT EXISTS vendor_audits (
 );
 
 CREATE INDEX IF NOT EXISTS idx_vendor_audits_vendor_id ON vendor_audits(vendor_id);
+
+alter table public.vendor_audits enable row level security;
+revoke all on public.vendor_audits from public, anon, authenticated;
+grant select, insert, update, delete on public.vendor_audits to service_role;
+commit;

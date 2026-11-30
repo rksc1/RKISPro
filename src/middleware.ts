@@ -2,15 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { dashboardByRole, loginByRole } from "@/lib/routes";
 import { getAnyRouteSession, getAnyUnconfirmedRouteSession, getRouteSession, isProtectedRoute } from "@/middleware/route-protection";
 
-const authPages = [
-  "/auth",
-  "/customer/login",
-  "/customer/register",
-  "/vendor/login",
-  "/vendor/register",
-  "/admin/login"
-];
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const { role, session } = await getRouteSession(request);
@@ -24,10 +15,6 @@ export async function middleware(request: NextRequest) {
         ? dashboardByRole[activeSession.role]
         : loginByRole[role ?? "customer"];
     return NextResponse.redirect(new URL(redirectPath, request.url));
-  }
-
-  if (activeSession && authPages.some((path) => pathname.startsWith(path))) {
-    return NextResponse.redirect(new URL(dashboardByRole[activeSession.role], request.url));
   }
 
   return NextResponse.next();

@@ -1,3 +1,4 @@
+import { readUploadForm } from "@/lib/upload-form";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentSessionFromCookie } from "@/lib/auth";
 import { uploadFiles, uploadFolders } from "@/lib/upload-file";
@@ -39,7 +40,8 @@ export async function POST(
   const project = await getProjectDetailForRole({ projectId, role: session.role, userId: session.id });
   if (!project) return NextResponse.json({ error: "Project not found or access denied" }, { status: 404 });
 
-  const formData = await request.formData();
+  const formData = await readUploadForm(request);
+  if (formData instanceof Response) return formData;
   const content = String(formData.get("content") ?? "").trim();
   const files = formData.getAll("attachments").filter((file): file is File => file instanceof File);
 

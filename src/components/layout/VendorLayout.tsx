@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/layout/PortalShell";
 import { getVendorFromCookie } from "@/lib/auth";
@@ -5,6 +6,7 @@ import { getVendorById } from "@/services/vendor-service";
 
 export async function VendorLayout({ title, children }: { title: string; children: ReactNode }) {
   const vendor = await getVendorFromCookie();
+  if (!vendor) redirect("/auth?mode=login");
   const profile = vendor ? await getVendorById(vendor.id) : null;
   const links = [
     { href: "/vendor/dashboard", label: "Dashboard" },
@@ -23,7 +25,7 @@ export async function VendorLayout({ title, children }: { title: string; childre
       title={title}
       sidebarTitle="Vendor Portal"
       role="vendor"
-      userId={vendor?.id ?? ""}
+      userId={vendor.id}
       links={links}
     >
       {children}

@@ -147,7 +147,7 @@ export function FooterSection() {
       >
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-slate-400">
-            &copy; {new Date().getFullYear()} RKISPro Industrial Technologies Pvt Ltd. CBIC GST &amp; SAC 9988 Compliant.
+            &copy; {new Date().getFullYear()} RKISPro Private Limited. CBIC GST &amp; SAC 9988 Compliant.
           </p>
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <Link href="/privacy" className="text-xs text-slate-400 transition hover:text-white">Privacy</Link>

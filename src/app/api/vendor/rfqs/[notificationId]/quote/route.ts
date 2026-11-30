@@ -1,3 +1,4 @@
+import { readUploadForm } from "@/lib/upload-form";
 import { NextResponse, type NextRequest } from "next/server";
 import { getVendorFromCookie } from "@/lib/auth";
 import { uploadFile, uploadFolders } from "@/lib/upload-file";
@@ -20,7 +21,8 @@ export async function POST(
     return NextResponse.json({ error: "Vendor account must be approved before submitting quotations" }, { status: 403 });
   }
 
-  const formData = await request.formData();
+  const formData = await readUploadForm(request);
+  if (formData instanceof Response) return formData;
   const amount = Number(formData.get("amount") ?? 0);
   const timeline = String(formData.get("timeline") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();

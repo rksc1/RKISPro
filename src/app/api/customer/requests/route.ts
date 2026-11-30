@@ -1,3 +1,4 @@
+import { readUploadForm } from "@/lib/upload-form";
 import { NextResponse, type NextRequest } from "next/server";
 import { getCustomerFromCookie } from "@/lib/auth";
 import { uploadFiles, uploadFolders } from "@/lib/upload-file";
@@ -16,7 +17,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.redirect(new URL("/auth?mode=login", request.url), 303);
   }
 
-  const formData = await request.formData();
+  const formData = await readUploadForm(request);
+  if (formData instanceof Response) return formData;
   const input = {
     projectTitle: required(formData.get("projectTitle")),
     description: required(formData.get("description")),

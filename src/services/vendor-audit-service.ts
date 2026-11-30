@@ -1,5 +1,5 @@
 import { getSupabase } from "@/lib/db";
-import { evaluateVendorAudit } from "@/lib/audit-checkpoints";
+import { CHECKPOINTS, evaluateVendorAudit } from "@/lib/audit-checkpoints";
 import type { VendorAuditEvaluation, VendorAuditRecord, VerifiedBadge } from "@/types/audit";
 
 export async function saveVendorAudit(params: {
@@ -10,50 +10,12 @@ export async function saveVendorAudit(params: {
   notes?: string | null;
 }): Promise<{ evaluation: VendorAuditEvaluation; audit: VendorAuditRecord }> {
   const { vendorId, auditorName, auditorId, responses, notes } = params;
+  if (CHECKPOINTS.some(cp => ![0,1,2].includes(responses[cp.id])) || Object.keys(responses).length !== CHECKPOINTS.length) throw new Error("Complete all 40 checkpoints");
   const evaluation = evaluateVendorAudit(responses);
   const now = new Date().toISOString();
 
   const supabase = getSupabase();
 
-  // 1. Update the vendor row with the badge and score
-  const updateData: {
-    verified_badge: string;
-    audit_score: number;
-    bare_min_score: number;
-    enterprise_score: number;
-    audited_at: string;
-    auditor_name: string;
-    audit_notes: string | null;
-    verification_status?: "verified";
-    status?: "Approved";
-  } = {
-    verified_badge: evaluation.badge,
-    audit_score: evaluation.totalScore,
-    bare_min_score: evaluation.bareMinScore,
-    enterprise_score: evaluation.enterpriseScore,
-    audited_at: now,
-    auditor_name: auditorName,
-    audit_notes: notes ?? null
-  };
-
-  // If vendor qualified for any verified badge (iron, bronze, silver, gold), mark verification_status as verified
-  if (evaluation.badge !== "none") {
-    updateData.verification_status = "verified";
-    updateData.status = "Approved";
-  }
-
-  const { error: vendorUpdateError } = await supabase
-    .from("vendors")
-    .update(updateData)
-    .eq("id", vendorId);
-
-  if (vendorUpdateError) {
-    console.error("Error updating vendor audit fields:", vendorUpdateError);
-  }
-
-  // 2. Insert detailed audit record into vendor_audits table
-  let auditRecordId = `audit_${Date.now()}`;
-  try {
     const { data: auditData, error: auditInsertError } = await supabase
       .from("vendor_audits")
       .insert({
@@ -74,15 +36,8 @@ export async function saveVendorAudit(params: {
       .select("id")
       .single();
 
-    if (auditInsertError) {
-      console.warn("Could not insert into vendor_audits table (table may need migration):", auditInsertError.message);
-    } else if (auditData?.id) {
-      auditRecordId = auditData.id;
-    }
-  } catch (err) {
-    console.warn("vendor_audits insert bypassed gracefully:", err);
-  }
-
+  if (auditInsertError || !auditData) throw new Error("Workshop audit could not be saved");
+  const auditRecordId = auditData.id;
   const audit: VendorAuditRecord = {
     id: auditRecordId,
     vendorId,

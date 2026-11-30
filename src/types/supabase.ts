@@ -26,6 +26,7 @@ export type Database = {
     Tables: {
       customers: {
         Row: {
+          profile_id: string | null;
           id: string;
           name: string;
           phone: string;
@@ -36,6 +37,7 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          profile_id?: string | null;
           id?: string;
           name: string;
           phone: string;
@@ -46,6 +48,7 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          profile_id?: string | null;
           name?: string;
           phone?: string;
           email?: string;
@@ -58,6 +61,8 @@ export type Database = {
       };
       vendors: {
         Row: {
+          profile_id: string | null;
+          is_suspended: boolean;
           id: string;
           company_name: string;
           owner_name: string;
@@ -101,6 +106,7 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          profile_id?: string | null;
           id?: string;
           company_name: string;
           owner_name: string;
@@ -144,6 +150,7 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          profile_id?: string | null;
           company_name?: string;
           owner_name?: string;
           phone?: string;
@@ -243,6 +250,7 @@ export type Database = {
       };
       admins: {
         Row: {
+          auth_user_id: string | null;
           id: string;
           name: string;
           email: string;
@@ -251,6 +259,7 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          auth_user_id?: string | null;
           id?: string;
           name: string;
           email: string;
@@ -259,6 +268,7 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          auth_user_id?: string | null;
           name?: string;
           email?: string;
           password?: string;
@@ -984,7 +994,23 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      is_qc_identity: { Args: {pid:string}; Returns: boolean };
+      qc_setup: { Args: {kind:string; target:string; actor:string; details:Json}; Returns: undefined };
+      qc_register: { Args:{pid:string}; Returns:{gate:number;passed:boolean;evidence:string;release_id:string;payout_limit:number}[] };
+      record_project_cost: { Args: { pid: string; kind: string; ref: string; amt: number; aid: string }; Returns: string };
+      project_direct_cost: { Args: { pid: string }; Returns: number };
+      refresh_project_finance: { Args: { pid: string }; Returns: Database["public"]["Tables"]["project_financials"]["Row"] };
+      award_quote: { Args: { cid: string; rid: string; qid: string; expected: number }; Returns: Database["public"]["Tables"]["projects"]["Row"] };
+      review_quote: { Args: { qid: string; decision: string; reviewer: string; note: string; ready: boolean; spread: number }; Returns: Database["public"]["Tables"]["vendor_quotes"]["Row"] };
+      record_receipt: { Args: { pid: string; kind: string; direction: string; amt: number; state: string; method: string; ref: string; memo: string; aid: string }; Returns: Database["public"]["Tables"]["payments"]["Row"] };
+      record_payout: { Args: { pid: string; vid: string; amt: number; bank_ref: string; release_ref: string; aid: string }; Returns: Database["public"]["Tables"]["payments"]["Row"] };
+      apply_gateway_event: { Args: { event_id: string; body: Json }; Returns: string };
+      can_read_private_file: {
+        Args: { file_ref: string; actor_role: Role; actor_id: string };
+        Returns: boolean;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

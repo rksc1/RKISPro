@@ -3,10 +3,9 @@ import { setRoleCookie } from "@/lib/auth";
 import { getSupabaseAuthClient } from "@/lib/db";
 import { redirectPathByRole } from "@/lib/auth/redirect-by-role";
 import { getProfileById, isBlockedProfile, resolveRoleAccount, syncProfile } from "@/services/auth-service";
-import type { Role } from "@/types/auth";
 
-function validRole(value: unknown): value is Role {
-  return value === "admin" || value === "customer" || value === "vendor";
+function validRole(value: unknown): value is "customer" | "vendor" {
+  return value === "customer" || value === "vendor";
 }
 
 function confirmedAt(user: { email_confirmed_at?: string | null; confirmed_at?: string | null }) {
@@ -72,6 +71,7 @@ export async function POST(request: NextRequest) {
 
     await setRoleCookie({
       id: account.id,
+      profileId: profile.id,
       role: profile.role,
       name: account.name,
       email: account.email,

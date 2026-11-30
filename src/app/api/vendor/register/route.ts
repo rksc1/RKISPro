@@ -1,3 +1,4 @@
+import { readUploadForm } from "@/lib/upload-form";
 import { NextResponse, type NextRequest } from "next/server";
 import { uploadFile, uploadFiles, uploadFolders } from "@/lib/upload-file";
 import { createVendor } from "@/services/vendor-service";
@@ -23,7 +24,8 @@ function vendorType(value: string): VendorType {
 }
 
 export async function POST(request: NextRequest) {
-  const formData = await request.formData();
+  const formData = await readUploadForm(request);
+  if (formData instanceof Response) return formData;
   const origin = request.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
   const type = vendorType(required(formData.get("vendorType")));
   const fullName = required(formData.get("fullName"));
@@ -83,7 +85,7 @@ export async function POST(request: NextRequest) {
     const workshopImages = formData.getAll("workshopImages").filter((file): file is File => file instanceof File);
     const logoUpload = logo instanceof File && logo.size > 0 ? await uploadFile(logo, uploadFolders.vendorLogos) : null;
     const profileUpload = profilePhoto instanceof File && profilePhoto.size > 0 ? await uploadFile(profilePhoto, uploadFolders.vendorLogos) : null;
-    const idProofUpload = idProof instanceof File && idProof.size > 0 ? await uploadFile(idProof, uploadFolders.vendorFactory) : null;
+    const idProofUpload = idProof instanceof File && idProof.size > 0 ? await uploadFile(idProof, uploadFolders.vendorIdProof) : null;
     const workshopUploads = await uploadFiles(workshopImages, uploadFolders.vendorFactory);
 
     input.logoUrl = logoUpload?.secure_url;

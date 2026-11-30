@@ -25,6 +25,7 @@ export async function POST(
       updated_at: new Date().toISOString()
     })
     .eq("id", projectId)
+    .eq("status", "awarded")
     .select("*")
     .single<ProjectRow>();
 
@@ -46,7 +47,7 @@ export async function POST(
         userRole: "vendor",
         userId: project.vendor_id,
         title: "Project Unlocked",
-        message: `Commission payment verified. You may now contact the customer.`,
+        message: `The project is ready for execution.`,
         type: "success",
         link: `/vendor/projects/${project.id}`
       }
@@ -57,7 +58,7 @@ export async function POST(
       entityType: "project",
       entityId: project.id,
       action: "unlocked",
-      description: `${admin.name} verified commission and unlocked project.`
+      description: `${admin.name} started project execution.`
     })
   ]);
 

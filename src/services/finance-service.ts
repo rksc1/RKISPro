@@ -20,6 +20,8 @@ function mapPayment(row: PaymentRow): Payment {
     status: row.status,
     paymentMethod: row.payment_method,
     referenceNumber: row.reference_number,
+    refundedAmount: row.status === "refunded" ? Number(row.amount) : Number(row.refunded_amount ?? 0),
+    releaseReference: row.release_reference ?? null,
     notes: row.notes,
     razorpayOrderId: row.razorpay_order_id,
     razorpayPaymentId: row.razorpay_payment_id,
@@ -74,93 +76,10 @@ function mapProject(row: ProjectRow): Project {
   };
 }
 
-export async function ensureProjectFinancial(project: Project) {
-  const supabase = getSupabase();
-  const projectValue = Number(project.projectValue);
-  const commissionPercentage = Number(project.commissionPercentage || 3);
-  const commissionAmount = Number(project.commissionAmount || projectValue * (commissionPercentage / 100));
-
-  const { data, error } = await supabase
-    .from("project_financials")
-    .upsert(
-      {
-        project_id: project.id,
-        project_value: projectValue,
-        commission_percentage: commissionPercentage,
-        commission_amount: commissionAmount,
-        pending_customer_balance: projectValue,
-        pending_vendor_payout: Math.max(projectValue - commissionAmount, 0),
-        profit_amount: commissionAmount,
-        updated_at: new Date().toISOString()
-      },
-      { onConflict: "project_id" }
-    )
-    .select("*")
-    .single<ProjectFinancialRow>();
-
-  if (error) throw new Error(error.message);
-  return mapFinancial(data);
-}
-
 export async function recalculateProjectFinancial(projectId: string) {
-  const supabase = getSupabase();
-  const { data: project, error: projectError } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("id", projectId)
-    .single<ProjectRow>();
-
-  if (projectError) throw new Error(projectError.message);
-
-  const { data: payments, error: paymentError } = await supabase
-    .from("payments")
-    .select("*")
-    .eq("project_id", projectId)
-    .eq("status", "paid")
-    .returns<PaymentRow[]>();
-
-  if (paymentError) throw new Error(paymentError.message);
-
-  const projectValue = Number(project.project_value);
-  const commissionPercentage = Number(project.commission_percentage || 3);
-  const commissionAmount = Number(project.commission_amount || projectValue * (commissionPercentage / 100));
-  const receivedPayments = payments.filter((payment) =>
-    payment.payment_direction === "customer_to_platform" || payment.payment_direction === "customer_to_vendor"
-  );
-  const totalReceived = receivedPayments.reduce((sum, payment) => sum + Number(payment.amount), 0);
-  const advanceReceived = receivedPayments
-    .filter((payment) => payment.payment_type === "advance")
-    .reduce((sum, payment) => sum + Number(payment.amount), 0);
-  const vendorPaid = payments
-    .filter((payment) => payment.payment_direction === "platform_to_vendor")
-    .reduce((sum, payment) => sum + Number(payment.amount), 0);
-  const pendingCustomerBalance = Math.max(projectValue - totalReceived, 0);
-  const pendingVendorPayout = Math.max(projectValue - commissionAmount - vendorPaid, 0);
-  const profitAmount = Math.max(totalReceived - vendorPaid - pendingCustomerBalance, 0);
-
-  const { data, error } = await supabase
-    .from("project_financials")
-    .upsert(
-      {
-        project_id: projectId,
-        project_value: projectValue,
-        advance_received: advanceReceived,
-        total_received: totalReceived,
-        vendor_paid: vendorPaid,
-        commission_percentage: commissionPercentage,
-        commission_amount: commissionAmount,
-        pending_customer_balance: pendingCustomerBalance,
-        pending_vendor_payout: pendingVendorPayout,
-        profit_amount: profitAmount,
-        updated_at: new Date().toISOString()
-      },
-      { onConflict: "project_id" }
-    )
-    .select("*")
-    .single<ProjectFinancialRow>();
-
+  const { data, error } = await getSupabase().rpc("refresh_project_finance", { pid: projectId });
   if (error) throw new Error(error.message);
-  return mapFinancial(data);
+  return mapFinancial(data as ProjectFinancialRow);
 }
 
 export async function createPayment(input: {
@@ -207,8 +126,19 @@ export async function createPayment(input: {
     .single<PaymentRow>();
 
   if (error) throw new Error(error.message);
-  await recalculateProjectFinancial(project.id);
   return mapPayment(data);
+}
+
+export async function recordManualReceipt(input: {
+  projectId: string; paymentType: PaymentType; paymentDirection: PaymentDirection; amount: number;
+  status: PaymentStatus; paymentMethod: string; referenceNumber: string; notes: string; createdById: string;
+}) {
+  const { data, error } = await getSupabase().rpc("record_receipt", {
+    pid: input.projectId, kind: input.paymentType, direction: input.paymentDirection, amt: input.amount,
+    state: input.status, method: input.paymentMethod, ref: input.referenceNumber, memo: input.notes, aid: input.createdById
+  });
+  if (error) throw new Error(error.message);
+  return mapPayment(data as PaymentRow);
 }
 
 export async function updatePaymentRazorpayOrder(input: {
@@ -227,72 +157,12 @@ export async function updatePaymentRazorpayOrder(input: {
     })
     .eq("id", input.paymentId)
     .eq("project_id", input.projectId)
+    .eq("status", "pending")
     .select("*")
     .single<PaymentRow>();
 
   if (error) throw new Error(error.message);
   return mapPayment(data);
-}
-
-export async function markPaymentPaid(input: {
-  paymentId: string;
-  razorpayOrderId?: string | null;
-  razorpayPaymentId?: string | null;
-  razorpaySignature?: string | null;
-  razorpayStatus?: string | null;
-  gatewayResponse?: Json | null;
-}) {
-  const supabase = getSupabase();
-  const { data: current, error: currentError } = await supabase
-    .from("payments")
-    .select("*")
-    .eq("id", input.paymentId)
-    .maybeSingle<PaymentRow>();
-
-  if (currentError) throw new Error(currentError.message);
-  if (!current) throw new Error("Payment not found");
-
-  if (current.status === "paid") {
-    return {
-      payment: mapPayment(current),
-      changed: false
-    };
-  }
-
-  const { data, error } = await supabase
-    .from("payments")
-    .update({
-      status: "paid",
-      razorpay_order_id: input.razorpayOrderId ?? current.razorpay_order_id,
-      razorpay_payment_id: input.razorpayPaymentId ?? current.razorpay_payment_id,
-      razorpay_signature: input.razorpaySignature ?? current.razorpay_signature,
-      razorpay_status: input.razorpayStatus ?? "captured",
-      gateway_response: input.gatewayResponse ?? current.gateway_response,
-      failure_reason: null,
-      paid_at: current.paid_at ?? new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    })
-    .eq("id", current.id)
-    .neq("status", "paid")
-    .select("*")
-    .maybeSingle<PaymentRow>();
-
-  if (error) throw new Error(error.message);
-  if (!data) {
-    const { data: refreshed, error: refreshedError } = await supabase
-      .from("payments")
-      .select("*")
-      .eq("id", current.id)
-      .single<PaymentRow>();
-    if (refreshedError) throw new Error(refreshedError.message);
-    return { payment: mapPayment(refreshed), changed: false };
-  }
-
-  await recalculateProjectFinancial(data.project_id);
-  return {
-    payment: mapPayment(data),
-    changed: true
-  };
 }
 
 export async function markPaymentFailed(input: {
@@ -398,7 +268,6 @@ export async function updatePaymentStatus(input: {
     .single<PaymentRow>();
 
   if (error) throw new Error(error.message);
-  await recalculateProjectFinancial(input.projectId);
   return mapPayment(data);
 }
 
@@ -464,7 +333,7 @@ export async function getProjectFinanceForRole(input: {
         ? { id: project.marketplace_requests.id, projectTitle: project.marketplace_requests.project_title, serviceType: project.marketplace_requests.service_type }
         : null
     },
-    financial: financialResult.data ? mapFinancial(financialResult.data) : await ensureProjectFinancial(mapProject(project)),
+    financial: financialResult.data ? mapFinancial(financialResult.data) : await recalculateProjectFinancial(project.id),
     payments: paymentsResult.data.map(mapPayment)
   };
 }
@@ -585,19 +454,13 @@ export async function recordVendorPayout(input: {
   vendorId: string;
   amount: number;
   referenceNumber: string;
+  releaseReference: string;
   adminId: string;
 }) {
-  const payment = await createPayment({
-    projectId: input.projectId,
-    paymentType: "final", // or milestone/advance depending on context, we'll use final
-    paymentDirection: "platform_to_vendor",
-    amount: input.amount,
-    status: "paid",
-    paymentMethod: "wire_transfer",
-    referenceNumber: input.referenceNumber,
-    createdByRole: "admin",
-    createdById: input.adminId
+  const { data, error } = await getSupabase().rpc("record_payout", {
+    pid: input.projectId, vid: input.vendorId, amt: input.amount, bank_ref: input.referenceNumber,
+    release_ref: input.releaseReference, aid: input.adminId
   });
-
-  return payment;
+  if (error) throw new Error(error.message);
+  return mapPayment(data as PaymentRow);
 }

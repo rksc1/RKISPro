@@ -5,6 +5,7 @@ export type VendorQuoteRow = {
   vendor_id: string;
   request_id: string;
   amount: number;
+  buyer_amount?: number | null;
   timeline: string;
   notes: string;
   attachment_url: string | null;

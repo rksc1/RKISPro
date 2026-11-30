@@ -19,7 +19,7 @@ export function FinanceOverviewStats({
       <FinancialSummaryCard label="Total advances" amount={stats.totalAdvances} />
       <FinancialSummaryCard label="Total commissions" amount={stats.totalCommissions} />
       <FinancialSummaryCard label="Pending vendor payouts" amount={stats.pendingVendorPayouts} />
-      <FinancialSummaryCard label="Revenue analytics" amount={stats.revenueAnalytics} />
+      <FinancialSummaryCard label="Collected gross spread" amount={stats.revenueAnalytics} />
       <div className="rounded-lg border border-line bg-white p-5 shadow-soft">
         <p className="text-sm font-semibold text-muted">Completed payments</p>
         <p className="mt-2 text-2xl font-black text-slate-950">{stats.completedPayments}</p>

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminFromCookie } from "@/lib/auth";
-import { createPayment, getProjectFinanceForRole } from "@/services/finance-service";
+import { recordManualReceipt, getProjectFinanceForRole } from "@/services/finance-service";
 import { createActivityLog, createNotifications } from "@/services/notification-service";
 import type { PaymentDirection, PaymentStatus, PaymentType } from "@/types/auth";
 
@@ -37,18 +37,23 @@ export async function POST(
     return NextResponse.json({ error: "Invalid payment details" }, { status: 400 });
   }
 
-  const payment = await createPayment({
-    projectId,
-    paymentType,
-    paymentDirection,
-    status,
-    amount,
-    paymentMethod: String(formData.get("paymentMethod") ?? "").trim(),
-    referenceNumber: String(formData.get("referenceNumber") ?? "").trim(),
-    notes: String(formData.get("notes") ?? "").trim(),
-    createdByRole: "admin",
-    createdById: admin.id
-  });
+  if (paymentDirection === "platform_to_vendor" || String(formData.get("paymentMethod")).trim().toLowerCase() === "razorpay") return NextResponse.json({ error: "Use the vendor payout form or online checkout for this entry" }, { status: 400 });
+  let payment;
+  try {
+    payment = await recordManualReceipt({
+      projectId,
+      paymentType,
+      paymentDirection,
+      status,
+      amount,
+      paymentMethod: String(formData.get("paymentMethod") ?? "").trim(),
+      referenceNumber: String(formData.get("referenceNumber") ?? "").trim(),
+      notes: String(formData.get("notes") ?? "").trim(),
+      createdById: admin.id
+    });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Receipt could not be recorded" }, { status: 409 });
+  }
 
   const notifications = [];
   if (payment.paymentType === "advance") {

@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth/require-role";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -17,6 +18,7 @@ export default async function AdminQuotesPage({
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
+  await requireRole("admin");
   const filters = await searchParams;
   const status = isQuoteStatus(filters.status) ? filters.status : "";
   const quotes = await getAdminVendorQuotes(status);
@@ -60,10 +62,12 @@ export default async function AdminQuotesPage({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <form className="flex gap-2" action={`/api/admin/quotes/${quote.id}/status`} method="post">
+                    <Input label="Buyer gross spread (%)" name="spread" type="number" min={10} max={12} step="0.01" defaultValue={10} required />
                     <input type="hidden" name="status" value="approved" />
                     <Button type="submit">Approve</Button>
                   </form>
                   <form className="flex gap-2" action={`/api/admin/quotes/${quote.id}/status`} method="post">
+                    <Input label="Buyer gross spread (%)" name="spread" type="number" min={10} max={12} step="0.01" defaultValue={10} required />
                     <input type="hidden" name="status" value="approved" />
                     <input type="hidden" name="quotesReady" value="true" />
                     <Button type="submit" variant="secondary">Approve & Mark Comparison Ready</Button>

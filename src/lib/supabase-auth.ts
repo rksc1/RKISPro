@@ -1,10 +1,10 @@
 import { getSupabase, getSupabaseAuthClient } from "@/lib/db";
-import type { Role } from "@/types/auth";
+type RegistrationRole = "customer" | "vendor";
 
 type ProfileInput = {
   authUserId: string;
   email: string;
-  role: Role;
+  role: RegistrationRole;
   fullName: string;
   companyName?: string;
   phone: string;
@@ -17,7 +17,7 @@ type ProfileInput = {
 export async function createSupabaseAuthUser(input: {
   email: string;
   password: string;
-  role: Role;
+  role: RegistrationRole;
   fullName: string;
   emailRedirectTo?: string;
 }) {

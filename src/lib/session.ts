@@ -33,9 +33,12 @@ export async function verifySession(token?: string) {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, secret());
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
+    if (typeof payload.profileId !== "string" || typeof payload.id !== "string" ||
+      (payload.role !== "admin" && payload.role !== "customer" && payload.role !== "vendor")) return null;
     return {
       id: String(payload.id),
+      profileId: payload.profileId,
       role: payload.role as Role,
       name: String(payload.name),
       email: String(payload.email),

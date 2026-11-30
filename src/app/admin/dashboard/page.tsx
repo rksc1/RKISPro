@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth/require-role";
 import Link from "next/link";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Card } from "@/components/ui/Card";
@@ -19,6 +20,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
+  await requireRole("admin");
   const stats = await getAdminDashboardStats();
 
   const pipelineStages = [

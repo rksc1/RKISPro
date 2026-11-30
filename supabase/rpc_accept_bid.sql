@@ -1,3 +1,4 @@
+begin;
 -- Phase 21: Transactional Atomicity
 -- This RPC safely accepts a bid by executing 3 table updates inside a single database transaction.
 -- It also standardizes the platform commission to exactly 3%.
@@ -73,3 +74,6 @@ BEGIN
     RETURN v_result;
 END;
 $$;
+
+revoke all on function public.accept_bid(uuid,uuid,uuid,uuid,numeric) from public, anon, authenticated;
+commit;

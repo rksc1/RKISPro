@@ -19,6 +19,9 @@ export function VendorPayoutForm({
   const [error, setError] = useState("");
   const [reference, setReference] = useState("");
 
+  const [releaseReference, setReleaseReference] = useState("");
+  const [amount, setAmount] = useState("");
+
   if (pendingPayout <= 0) return null;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -35,7 +38,7 @@ export function VendorPayoutForm({
       const response = await fetch(`/api/admin/projects/${projectId}/payout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ vendorId, amount: pendingPayout, referenceNumber: reference })
+        body: JSON.stringify({ vendorId, amount: Number(amount), releaseReference, referenceNumber: reference })
       });
 
       if (!response.ok) {
@@ -43,6 +46,10 @@ export function VendorPayoutForm({
         throw new Error(data.error || "Failed to record payout.");
       }
 
+      setAmount("");
+      setReference("");
+      setReleaseReference("");
+      setLoading(false);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
@@ -66,6 +73,8 @@ export function VendorPayoutForm({
         </div>
       )}
 
+      <Input label="Transfer amount (INR)" type="number" min="0.01" step="0.01" max={pendingPayout} value={amount} onChange={e => setAmount(e.target.value)} required />
+      <Input label="Signed release ID from the QC inspection register" value={releaseReference} onChange={e => setReleaseReference(e.target.value)} required />
       <div className="flex gap-3 items-end">
         <div className="flex-1">
           <Input

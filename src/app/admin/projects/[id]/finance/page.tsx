@@ -1,3 +1,5 @@
+import { VendorPayoutForm } from "@/components/ui/VendorPayoutForm";
+import { getSupabase } from "@/lib/db";
 import { redirect } from "next/navigation";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
@@ -8,8 +10,8 @@ import { getAdminFromCookie } from "@/lib/auth";
 import { getProjectFinanceForRole } from "@/services/finance-service";
 import type { PaymentDirection, PaymentStatus, PaymentType } from "@/types/auth";
 
-const paymentTypes: PaymentType[] = ["advance", "milestone", "final", "refund", "commission"];
-const paymentDirections: PaymentDirection[] = ["customer_to_platform", "platform_to_vendor", "customer_to_vendor"];
+const paymentTypes: PaymentType[] = ["advance", "milestone", "final"];
+const paymentDirections: PaymentDirection[] = ["customer_to_platform", "customer_to_vendor"];
 const paymentStatuses: PaymentStatus[] = ["pending", "paid", "failed", "refunded"];
 
 export default async function AdminProjectFinancePage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,6 +21,10 @@ export default async function AdminProjectFinancePage({ params }: { params: Prom
   const { id } = await params;
   const finance = await getProjectFinanceForRole({ projectId: id, role: "admin", userId: admin.id });
   if (!finance) redirect("/admin/projects");
+
+  const costs = await getSupabase().rpc("project_direct_cost", { pid: id });
+  if (costs.error) throw new Error("Unable to load project costs");
+  const directCost = Number(costs.data);
 
   return (
     <AdminLayout title="Project Finance">
@@ -42,54 +48,21 @@ export default async function AdminProjectFinancePage({ params }: { params: Prom
         <FinancialSummaryCard label="Vendor paid" amount={finance.financial.vendorPaid} />
         <FinancialSummaryCard label="Pending customer balance" amount={finance.financial.pendingCustomerBalance} />
         <FinancialSummaryCard label="Pending vendor payout" amount={finance.financial.pendingVendorPayout} />
-        <FinancialSummaryCard label="Commission" amount={finance.financial.commissionAmount} detail={`${finance.financial.commissionPercentage}%`} />
-        <FinancialSummaryCard label="Profit amount" amount={finance.financial.profitAmount} />
+        <FinancialSummaryCard label="Contracted gross spread" amount={finance.financial.commissionAmount} detail={`${finance.financial.commissionPercentage}%`} />
+        <FinancialSummaryCard label="Collected gross spread" amount={finance.financial.profitAmount} />
+        <FinancialSummaryCard label="Recorded direct costs" amount={directCost} />
+        <FinancialSummaryCard label="Collected contribution after recorded costs" amount={finance.financial.profitAmount - directCost} />
       </div>
+      <Card>
+        <form action={`/api/admin/projects/${id}/costs`} method="post" className="grid gap-3 md:grid-cols-4">
+          <label>Direct cost<select name="category" className="block">{["qa", "freight", "payment_fee", "scrap", "other"].map(kind => <option key={kind}>{kind}</option>)}</select></label>
+          <label>Invoice or voucher reference<input name="reference" required className="block border" /></label>
+          <label>Amount (INR)<input name="amount" type="number" min="0.01" step="0.01" required className="block border" /></label>
+          <Button type="submit">Record cost</Button>
+        </form>
+      </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {finance.financial.commissionAmount > 0 && finance.payments.filter((p) => p.paymentType === "commission").length === 0 ? (
-          <Card className="border-l-4 border-l-brand-gold">
-            <h3 className="font-bold text-slate-950">Quick-Record Commission</h3>
-            <p className="mt-1 text-sm text-muted">
-              Commission due: Rs. {Number(finance.financial.commissionAmount).toLocaleString("en-IN")} ({finance.financial.commissionPercentage}% of Rs. {Number(finance.financial.projectValue).toLocaleString("en-IN")})
-            </p>
-            <form action={`/api/admin/projects/${id}/payments`} method="post" className="mt-4">
-              <input type="hidden" name="paymentType" value="commission" />
-              <input type="hidden" name="paymentDirection" value="customer_to_platform" />
-              <input type="hidden" name="status" value="paid" />
-              <input type="hidden" name="amount" value={finance.financial.commissionAmount} />
-              <input type="hidden" name="notes" value="Auto-recorded commission deduction" />
-              <Button type="submit">Record Commission as Received &rarr;</Button>
-            </form>
-          </Card>
-        ) : null}
-
-        {finance.financial.pendingVendorPayout > 0 ? (
-          <Card className="border-l-4 border-l-emerald-500">
-            <h3 className="font-bold text-slate-950">Vendor Settlement Action</h3>
-            <div className="mt-2 grid grid-cols-[1fr_auto] gap-1 text-sm">
-              <span className="text-muted">Project Value:</span>
-              <span>Rs. {Number(finance.financial.projectValue).toLocaleString("en-IN")}</span>
-              <span className="text-muted">Advance Received:</span>
-              <span>Rs. {Number(finance.financial.advanceReceived).toLocaleString("en-IN")}</span>
-              <span className="text-muted">Commission ({finance.financial.commissionPercentage}%):</span>
-              <span className="text-red-600">- Rs. {Number(finance.financial.commissionAmount).toLocaleString("en-IN")}</span>
-              <span className="font-bold border-t border-line pt-1 mt-1">Net Vendor Payout:</span>
-              <span className="font-bold border-t border-line pt-1 mt-1">Rs. {Number(finance.financial.pendingVendorPayout).toLocaleString("en-IN")}</span>
-            </div>
-            <form action={`/api/admin/projects/${id}/payments`} method="post" className="mt-4">
-              <input type="hidden" name="paymentType" value="final" />
-              <input type="hidden" name="paymentDirection" value="platform_to_vendor" />
-              <input type="hidden" name="status" value="paid" />
-              <input type="hidden" name="amount" value={finance.financial.pendingVendorPayout} />
-              <div className="flex flex-col gap-2">
-                <input className="min-h-11 rounded-md border border-line px-3 text-sm" name="referenceNumber" placeholder="Bank Reference / UTR Number" required />
-                <Button type="submit">Record Vendor Payout &rarr;</Button>
-              </div>
-            </form>
-          </Card>
-        ) : null}
-      </div>
+      <VendorPayoutForm projectId={id} vendorId={finance.project.vendorId} pendingPayout={finance.financial.pendingVendorPayout} />
 
       <Card>
         <h3 className="text-lg font-black text-slate-950">Add payment record</h3>
@@ -109,7 +82,7 @@ export default async function AdminProjectFinancePage({ params }: { params: Prom
           <label className="grid gap-2 text-sm font-semibold">
             Status
             <select className="min-h-11 rounded-md border border-line bg-white px-3" name="status">
-              {paymentStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
+              {paymentStatuses.filter(status => status !== "refunded").map((status) => <option key={status} value={status}>{status}</option>)}
             </select>
           </label>
           <label className="grid gap-2 text-sm font-semibold">
@@ -122,7 +95,7 @@ export default async function AdminProjectFinancePage({ params }: { params: Prom
           </label>
           <label className="grid gap-2 text-sm font-semibold">
             Reference
-            <input className="min-h-11 rounded-md border border-line px-3" name="referenceNumber" />
+            <input className="min-h-11 rounded-md border border-line px-3" name="referenceNumber" required placeholder="Bank or voucher reference" />
           </label>
           <label className="grid gap-2 text-sm font-semibold md:col-span-3">
             Notes
@@ -138,12 +111,12 @@ export default async function AdminProjectFinancePage({ params }: { params: Prom
         {finance.payments.length === 0 ? (
           <Card><p className="text-sm text-muted">No payment records yet.</p></Card>
         ) : finance.payments.map((payment) => {
-          const isLockedRazorpayPayment = payment.paymentMethod === "razorpay" && payment.status === "paid";
+          const isReconciliationOnly = payment.paymentMethod === "razorpay" || payment.paymentDirection === "platform_to_vendor";
           return (
           <PaymentCard
             key={payment.id}
             payment={payment}
-            actions={isLockedRazorpayPayment ? (
+            actions={isReconciliationOnly ? (
               <form action={`/api/admin/projects/${id}/payments/${payment.id}`} className="grid gap-3 border-t border-line pt-4 md:grid-cols-[1fr_auto]" method="post">
                 <input name="status" type="hidden" value="paid" />
                 <label className="grid gap-2 text-sm font-semibold">
@@ -151,7 +124,7 @@ export default async function AdminProjectFinancePage({ params }: { params: Prom
                   <input
                     className="min-h-10 rounded-md border border-line px-3 text-sm"
                     name="notes"
-                    placeholder="Internal note for Razorpay reconciliation"
+                    placeholder="Bank or gateway reconciliation note"
                     defaultValue={payment.notes ?? ""}
                   />
                 </label>

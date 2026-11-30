@@ -1,3 +1,4 @@
+import { QcSetup } from "@/components/admin/QcSetup";
 import { notFound } from "next/navigation";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
@@ -40,13 +41,14 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
 
   return (
     <AdminLayout title="Project execution">
+      <QcSetup kind="assign" id={project.id} />
       <div className="grid gap-5">
         
         {project.status === "awarded" && (
           <Card className="border-2 border-brand bg-brand/5">
-            <h2 className="text-xl font-bold text-ink">Escrow Clearance Gate (Locked)</h2>
+            <h2 className="text-xl font-bold text-ink">Prepare project for execution</h2>
             <p className="text-sm text-muted mt-2">
-              The bid is accepted but execution is paused. Awaiting the Customer&apos;s mobilization advance to clear in the RKISPro Nodal Account.
+              Review the purchase order and recorded advance before starting work.
             </p>
             
             <div className="mt-4 grid gap-4 border-t border-line pt-4 md:grid-cols-3">
@@ -70,12 +72,12 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
               
               <div className="rounded-lg border border-line/50 p-4 bg-surface">
                 <span className="text-xs font-semibold uppercase text-muted">Step 2</span>
-                <h3 className="mt-1 font-bold text-ink">Escrow Received</h3>
+                <h3 className="mt-1 font-bold text-ink">Recorded advance</h3>
                 <p className="text-sm text-muted mb-3">
-                  Commission: ${project.commissionAmount?.toLocaleString() || 0}
+                  INR {financial.advanceReceived.toLocaleString("en-IN")}
                 </p>
                 <form action={`/api/admin/projects/${project.id}/unlock`} method="post">
-                  <Button type="submit" className="w-full">Mark Funds Cleared</Button>
+                  <Button type="submit" className="w-full">Start execution</Button>
                 </form>
               </div>
 
@@ -83,7 +85,7 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
                 <span className="text-xs font-semibold uppercase text-muted">Step 3</span>
                 <h3 className="mt-1 font-bold text-ink">Vendor Payout</h3>
                 <p className="text-sm text-muted mb-3">Wire net advance to vendor.</p>
-                <Button variant="secondary" className="w-full">Log Transfer</Button>
+                <Button href={`/admin/projects/${project.id}/finance`} variant="secondary" className="w-full">Log transfer</Button>
               </div>
             </div>
           </Card>

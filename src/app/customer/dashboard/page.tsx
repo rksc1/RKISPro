@@ -40,7 +40,7 @@ export default async function CustomerDashboardPage() {
   );
   const completedProjects = projects.filter((p) => p.status === "completed");
   const quotesReadyRequests = requests.filter(
-    (r) => normalizeStatus(r.status) === "approved" || normalizeStatus(r.status) === "distributed"
+    (r) => r.status === "quotes_ready"
   );
 
   const totalCommittedValue = projects.reduce(
@@ -355,9 +355,7 @@ export default async function CustomerDashboardPage() {
 
           <div className="mt-3.5 grid gap-3">
             {requests.slice(0, 4).map((request) => {
-              const statusNormalized = normalizeStatus(request.status);
-              const hasQuotesReady =
-                statusNormalized === "approved" || statusNormalized === "distributed";
+              const hasQuotesReady = request.status === "quotes_ready";
 
               return (
                 <div

@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth/require-role";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -17,6 +18,7 @@ export default async function AdminRequestsPage({
 }: {
   searchParams: Promise<{ status?: string; location?: string; serviceType?: string }>;
 }) {
+  await requireRole("admin");
   const filters = await searchParams;
   const status = isRequestStatus(filters.status) ? filters.status : "";
   const requests = await getMarketplaceRequests({

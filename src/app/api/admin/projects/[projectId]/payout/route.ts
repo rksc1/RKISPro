@@ -9,7 +9,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { projectId } = await params;
   const body = await request.json().catch(() => null);
 
-  if (!body || !body.vendorId || !body.amount || !body.referenceNumber) {
+  if (!body || !body.vendorId || !body.amount || !body.referenceNumber || !body.releaseReference) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
@@ -18,6 +18,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       projectId,
       vendorId: body.vendorId,
       amount: Number(body.amount),
+      releaseReference: body.releaseReference,
       referenceNumber: body.referenceNumber,
       adminId: admin.id
     });

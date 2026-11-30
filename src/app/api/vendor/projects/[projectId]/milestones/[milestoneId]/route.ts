@@ -1,3 +1,4 @@
+import { readUploadForm } from "@/lib/upload-form";
 import { NextResponse, type NextRequest } from "next/server";
 import { getVendorFromCookie } from "@/lib/auth";
 import { getAdmins } from "@/services/admin-service";
@@ -10,7 +11,7 @@ import type { MilestoneStatus } from "@/types/auth";
 import { uploadFiles, uploadFolders } from "@/lib/upload-file";
 
 function isVendorMilestoneStatus(value: string): value is Extract<MilestoneStatus, "in_progress" | "in_review" | "completed" | "delayed"> {
-  return value === "in_progress" || value === "in_review" || value === "completed" || value === "delayed";
+  return value === "in_progress" || value === "in_review" || value === "delayed";
 }
 
 export async function POST(
@@ -27,7 +28,8 @@ export async function POST(
   const project = await getProjectDetailForRole({ projectId, role: "vendor", userId: vendor.id });
   if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
 
-  const formData = await request.formData();
+  const formData = await readUploadForm(request);
+  if (formData instanceof Response) return formData;
   const status = String(formData.get("status") ?? "");
   if (!isVendorMilestoneStatus(status)) return NextResponse.json({ error: "Invalid milestone status" }, { status: 400 });
 
@@ -49,7 +51,7 @@ export async function POST(
 
   let combinedDescription = milestone?.description ?? "";
   if (qcChecks.length > 0) {
-    const qcSummary = `[QC Inspection Cleared]:\n` + qcChecks.map((item) => `✓ ${item}`).join("\n");
+    const qcSummary = `[Workshop observations]:\n` + qcChecks.map((item) => `✓ ${item}`).join("\n");
     combinedDescription = combinedDescription ? `${combinedDescription}\n\n${qcSummary}` : qcSummary;
   }
   if (note) {

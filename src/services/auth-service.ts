@@ -1,5 +1,4 @@
 import { getSupabase } from "@/lib/db";
-import type { AdminRow } from "@/models/Admin";
 import type { CustomerRow } from "@/models/Customer";
 import type { VendorRow } from "@/models/Vendor";
 import type { Role } from "@/types/auth";
@@ -45,14 +44,6 @@ function profileClient() {
           maybeSingle: <T>() => Promise<{ data: T | null; error: { message: string } | null }>;
         };
       };
-      insert: (value: Record<string, unknown>) => {
-        select: (columns: string) => {
-          single: <T>() => Promise<{ data: T; error: { message: string } | null }>;
-        };
-      };
-      update: (value: Record<string, unknown>) => {
-        eq: (column: string, value: string) => Promise<{ error: { message: string } | null }>;
-      };
     };
   };
 }
@@ -77,6 +68,9 @@ export function isBlockedProfile(profile: AuthProfile) {
 }
 
 export async function getProfileById(id: string) {
+  const inspector = await getSupabase().rpc("is_qc_identity", { pid: id });
+  if (inspector.error) throw new Error("Unable to verify marketplace identity");
+  if (inspector.data) return null;
   const { data, error } = await profileClient()
     .from("profiles")
     .select("*")
@@ -103,7 +97,7 @@ export async function getProfileByEmail(email: string) {
 export async function syncProfile(input: {
   authUserId: string;
   email: string;
-  role: Role;
+  role: "customer" | "vendor";
   fullName: string;
   companyName?: string | null;
   phone?: string | null;
@@ -137,6 +131,8 @@ export async function syncProfile(input: {
 
 export async function resolveRoleAccount(profile: AuthProfile) {
   const supabase = getSupabase();
+  const inspector = await supabase.rpc("is_qc_identity", { pid: profile.id });
+  if (inspector.error || inspector.data) return null;
   const email = profile.email.toLowerCase();
 
   if (profile.role === "customer") {
@@ -144,11 +140,14 @@ export async function resolveRoleAccount(profile: AuthProfile) {
       .from("customers")
       .select("*")
       .eq("email", email)
-      .maybeSingle<CustomerRow>();
+      .maybeSingle<CustomerRow & { profile_id: string | null }>();
 
     if (error || !data) return null;
-    if (!("profile_id" in data) || !data.profile_id) {
-      await profileClient().from("customers").update({ profile_id: profile.id }).eq("id", data.id);
+    if (data.profile_id && data.profile_id !== profile.id) return null;
+    if (!data.profile_id) {
+      const linked = await supabase.from("customers").update({ profile_id: profile.id })
+        .eq("id", data.id).is("profile_id", null).select("id").maybeSingle();
+      if (!linked.data) return null;
     }
     return { id: data.id, name: data.name, email: data.email, role: profile.role } as const;
   }
@@ -158,42 +157,21 @@ export async function resolveRoleAccount(profile: AuthProfile) {
       .from("vendors")
       .select("*")
       .eq("email", email)
-      .maybeSingle<VendorRow>();
+      .maybeSingle<VendorRow & { profile_id: string | null }>();
 
     if (error || !data) return null;
-    if (!("profile_id" in data) || !data.profile_id) {
-      await profileClient().from("vendors").update({ profile_id: profile.id }).eq("id", data.id);
+    if (data.profile_id && data.profile_id !== profile.id) return null;
+    if (!data.profile_id) {
+      const linked = await supabase.from("vendors").update({ profile_id: profile.id })
+        .eq("id", data.id).is("profile_id", null).select("id").maybeSingle();
+      if (!linked.data) return null;
     }
     return { id: data.id, name: data.full_name ?? data.owner_name ?? data.company_name, email: data.email, role: profile.role } as const;
   }
 
-  return ensureAdminAccount(profile);
-}
-
-async function ensureAdminAccount(profile: AuthProfile) {
-  const supabase = getSupabase();
-  const email = profile.email.toLowerCase();
-  const { data, error } = await supabase
-    .from("admins")
-    .select("*")
-    .eq("email", email)
-    .maybeSingle<AdminRow>();
-
+  if (profile.role !== "admin" || profile.status !== "active") return null;
+  const { data, error } = await supabase.from("admins").select("id,name,email")
+    .eq("auth_user_id", profile.id).eq("email", email).maybeSingle();
   if (error) throw new Error(error.message);
-  if (data) return { id: data.id, name: data.name, email: data.email, role: profile.role } as const;
-
-  const { data: created, error: createError } = await profileClient()
-    .from("admins")
-    .insert({
-      id: profile.id,
-      name: profile.fullName,
-      email,
-      password: "supabase-auth-managed",
-      role: "admin"
-    })
-    .select("*")
-    .single<AdminRow>();
-
-  if (createError) throw new Error(createError.message);
-  return { id: created.id, name: created.name, email: created.email, role: profile.role } as const;
+  return data ? { ...data, role: profile.role } : null;
 }

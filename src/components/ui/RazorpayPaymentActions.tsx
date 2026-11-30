@@ -103,8 +103,8 @@ export function RazorpayPaymentActions({
             });
             const verifyResult = await verify.json();
             if (!verify.ok) throw new Error(verifyResult.error ?? "Payment verification failed");
-            setMessage(verifyResult.idempotent ? "Payment already confirmed. Refreshing payment history..." : "Payment successful. Refreshing payment history...");
-            setMessageType("success");
+            setMessage(verifyResult.pendingCapture ? "Checkout received. Awaiting bank capture confirmation." : verifyResult.idempotent ? "Payment already confirmed. Refreshing payment history..." : "Payment successful. Refreshing payment history...");
+            setMessageType(verifyResult.pendingCapture ? "info" : "success");
             window.setTimeout(() => window.location.reload(), 900);
           } catch (error) {
             setMessage(error instanceof Error ? error.message : "Payment verification failed");

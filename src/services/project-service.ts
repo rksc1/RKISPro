@@ -4,9 +4,7 @@ import type { MarketplaceRequestRow } from "@/models/MarketplaceRequest";
 import type { Project, ProjectRow } from "@/models/Project";
 import type { VendorRow } from "@/models/Vendor";
 import type { VendorQuoteRow } from "@/models/VendorQuote";
-import { ensureProjectFinancial } from "@/services/finance-service";
 import { getProjectMilestones } from "@/services/project-milestone-service";
-import { setVendorNotificationAwarded } from "@/services/vendor-notification-service";
 import type { ProjectStatus } from "@/types/auth";
 
 function mapProject(row: ProjectRow): Project {
@@ -93,71 +91,11 @@ export async function awardProject(input: {
   customerId: string;
   requestId: string;
   quoteId: string;
+  expected: number;
 }) {
-  const supabase = getSupabase();
-
-  const { data: request, error: requestError } = await supabase
-    .from("marketplace_requests")
-    .select("*")
-    .eq("id", input.requestId)
-    .eq("customer_id", input.customerId)
-    .maybeSingle<MarketplaceRequestRow>();
-
-  if (requestError || !request) throw new Error("RFQ not found");
-  if (request.status === "awarded") throw new Error("This RFQ is already awarded");
-
-  const { data: existingProject } = await supabase
-    .from("projects")
-    .select("id")
-    .eq("request_id", input.requestId)
-    .maybeSingle();
-
-  if (existingProject) throw new Error("This RFQ is already awarded");
-
-  const { data: quote, error: quoteError } = await supabase
-    .from("vendor_quotes")
-    .select("*")
-    .eq("id", input.quoteId)
-    .eq("request_id", input.requestId)
-    .eq("status", "approved")
-    .maybeSingle<VendorQuoteRow>();
-
-  if (quoteError || !quote) throw new Error("Approved quote not found");
-
-  const commissionPercentage = 3;
-  const commissionAmount = Number(quote.amount) * 0.03;
-
-  const { data: project, error: projectError } = await supabase
-    .from("projects")
-    .insert({
-      request_id: input.requestId,
-      customer_id: input.customerId,
-      vendor_id: quote.vendor_id,
-      quote_id: quote.id,
-      status: "awarded",
-      project_value: quote.amount,
-      commission_percentage: commissionPercentage,
-      commission_amount: commissionAmount
-    })
-    .select("*")
-    .single<ProjectRow>();
-
-  if (projectError) throw new Error(projectError.message);
-
-  await supabase.from("vendor_quotes").update({ status: "selected", updated_at: new Date().toISOString() }).eq("id", quote.id);
-  await supabase
-    .from("vendor_quotes")
-    .update({ status: "not_selected", updated_at: new Date().toISOString() })
-    .eq("request_id", input.requestId)
-    .eq("status", "approved")
-    .neq("id", quote.id);
-  await supabase.from("marketplace_requests").update({ status: "awarded" }).eq("id", input.requestId);
-  await setVendorNotificationAwarded(input.requestId, quote.vendor_id);
-
-  const mappedProject = mapProject(project);
-  await ensureProjectFinancial(mappedProject);
-
-  return mappedProject;
+  const { data, error } = await getSupabase().rpc("award_quote", { cid: input.customerId, rid: input.requestId, qid: input.quoteId, expected: input.expected });
+  if (error) throw new Error(error.message);
+  return mapProject(data as ProjectRow);
 }
 
 export async function getCustomerProjects(customerId: string) {

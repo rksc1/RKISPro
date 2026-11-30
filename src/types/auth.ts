@@ -2,6 +2,7 @@ export type Role = "customer" | "vendor" | "admin";
 
 export type SessionPayload = {
   id: string;
+  profileId: string;
   role: Role;
   name: string;
   email: string;

@@ -1,3 +1,5 @@
+import { QcSetup } from "@/components/admin/QcSetup";
+import { requireRole } from "@/lib/auth/require-role";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminLayout } from "@/components/layout/AdminLayout";
@@ -18,6 +20,7 @@ export default async function AdminRequestDistributionPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ location?: string; services?: string; machinery?: string; capacity?: string }>;
 }) {
+  await requireRole("admin");
   const [{ id }, filters] = await Promise.all([params, searchParams]);
   const request = await getMarketplaceRequestById(id);
 
@@ -31,6 +34,7 @@ export default async function AdminRequestDistributionPage({
 
   return (
     <AdminLayout title="Distribute RFQ">
+      <QcSetup kind="requirements" id={request.id} />
       <Card>
         <div className="grid gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">

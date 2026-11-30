@@ -5,14 +5,14 @@ import { getVendorById } from "@/services/vendor-service";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ vendorId: string }> }
 ) {
   const admin = await getAdminFromCookie();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { id: vendorId } = await params;
+  const { vendorId } = await params;
   const vendor = await getVendorById(vendorId);
   if (!vendor) {
     return NextResponse.json({ error: "Vendor not found" }, { status: 404 });
@@ -34,14 +34,14 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ vendorId: string }> }
 ) {
   const admin = await getAdminFromCookie();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { id: vendorId } = await params;
+  const { vendorId } = await params;
   const vendor = await getVendorById(vendorId);
   if (!vendor) {
     return NextResponse.json({ error: "Vendor not found" }, { status: 404 });

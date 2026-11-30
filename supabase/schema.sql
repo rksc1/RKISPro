@@ -1,3 +1,4 @@
+begin;
 create extension if not exists "pgcrypto";
 
 create table if not exists public.customers (
@@ -456,7 +457,7 @@ as $$
 declare
   requested_role text := coalesce(new.raw_user_meta_data ->> 'role', 'customer');
 begin
-  if requested_role not in ('customer', 'vendor', 'admin') then
+  if requested_role not in ('customer', 'vendor') then
     requested_role := 'customer';
   end if;
 
@@ -490,43 +491,6 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_auth_user();
 
--- Security: Row Level Security (RLS)
-alter table public.profiles enable row level security;
-alter table public.customers enable row level security;
-alter table public.vendors enable row level security;
-alter table public.admins enable row level security;
-alter table public.marketplace_requests enable row level security;
-alter table public.vendor_notifications enable row level security;
-alter table public.vendor_quotes enable row level security;
-alter table public.projects enable row level security;
-
-create policy "Service role bypass" on public.profiles for all using (true);
-create policy "Service role bypass" on public.customers for all using (true);
-create policy "Service role bypass" on public.vendors for all using (true);
-create policy "Service role bypass" on public.admins for all using (true);
-create policy "Service role bypass" on public.marketplace_requests for all using (true);
-create policy "Service role bypass" on public.vendor_notifications for all using (true);
-create policy "Service role bypass" on public.vendor_quotes for all using (true);
-create policy "Service role bypass" on public.projects for all using (true);
-
-create policy "Users can view their own profile" on public.profiles for select using (auth.uid() = id);
-create policy "Customers can view their own record" on public.customers for select using (auth.uid() = profile_id);
-create policy "Vendors can view their own record" on public.vendors for select using (auth.uid() = profile_id);
-
-create policy "Vendors can view their own notifications" on public.vendor_notifications for select using (
-  vendor_id in (select id from public.vendors where profile_id = auth.uid())
-);
-create policy "Vendors can view their own quotes" on public.vendor_quotes for select using (
-  vendor_id in (select id from public.vendors where profile_id = auth.uid())
-);
-
-create policy "Customers can view their own requests" on public.marketplace_requests for select using (
-  customer_id in (select id from public.customers where profile_id = auth.uid())
-);
-create policy "Customers can view quotes for their requests" on public.vendor_quotes for select using (
-  request_id in (select id from public.marketplace_requests where customer_id in (select id from public.customers where profile_id = auth.uid()))
-);
-
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null unique references public.projects(id) on delete cascade,
@@ -541,11 +505,67 @@ create index if not exists reviews_vendor_id_idx on public.reviews (vendor_id);
 create index if not exists reviews_customer_id_idx on public.reviews (customer_id);
 create index if not exists reviews_rating_idx on public.reviews (rating);
 
-alter table public.reviews enable row level security;
-create policy "Service role bypass" on public.reviews for all using (true);
+alter table public.admins add column if not exists auth_user_id uuid unique references auth.users(id) on delete set null;
 
-create policy "Anyone can read reviews" on public.reviews for select using (true);
+-- Application sessions use server cookies. Browser database roles have no table access.
+do $$
+declare
+  target text;
+begin
+  foreach target in array array[
+    'profiles','admins','customers','vendors','marketplace_requests','vendor_notifications',
+    'vendor_quotes','projects','project_milestones','project_messages','notifications',
+    'activity_logs','payments','project_financials','quick_bookings','reviews','vendor_audits'
+  ] loop
+    if to_regclass(format('public.%I', target)) is not null then
+      execute format('alter table public.%I enable row level security', target);
+      execute format('drop policy if exists "Service role bypass" on public.%I', target);
+      execute format('revoke all on public.%I from public, anon, authenticated', target);
+      execute format('grant select, insert, update, delete on public.%I to service_role', target);
+    end if;
+  end loop;
 
-create policy "Customers can write reviews for their own projects" on public.reviews for insert with check (
-  customer_id in (select id from public.customers where profile_id = auth.uid())
-);
+  if to_regprocedure('public.accept_bid(uuid,uuid,uuid,uuid,numeric)') is not null then
+    revoke all on function public.accept_bid(uuid,uuid,uuid,uuid,numeric) from public, anon, authenticated;
+  end if;
+end;
+$$;
+
+-- Only the server may call this with the identity from its verified session.
+create or replace function public.can_read_private_file(file_ref text, actor_role text, actor_id uuid)
+returns boolean language sql stable security invoker set search_path = '' as $$
+  select case
+    when actor_role = 'admin' then exists (
+      select 1 from public.admins a join public.profiles f on f.id = a.auth_user_id
+      where a.id = actor_id and f.role = 'admin' and f.status = 'active')
+    when actor_role not in ('customer','vendor') then false
+    when actor_role = 'vendor' and not exists (
+      select 1 from public.vendors v where v.id = actor_id and v.status = 'Approved' and not v.is_suspended
+    ) then false
+    else exists (
+      select 1 from public.marketplace_requests r where file_ref = any(r.drawing_urls)
+        and ((actor_role = 'customer' and r.customer_id = actor_id) or (actor_role = 'vendor' and exists (
+          select 1 from public.vendor_notifications n where n.request_id = r.id and n.vendor_id = actor_id)))
+      union all
+      select 1 from public.vendor_notifications n where file_ref = any(n.quote_file_urls) and actor_role = 'vendor' and n.vendor_id = actor_id
+      union all
+      select 1 from public.vendor_quotes q join public.marketplace_requests r on r.id = q.request_id
+        where q.attachment_url = file_ref and ((actor_role = 'vendor' and q.vendor_id = actor_id)
+          or (actor_role = 'customer' and r.customer_id = actor_id and q.status in ('approved','selected','not_selected')))
+      union all
+      select 1 from public.quick_bookings b where file_ref = any(b.images)
+        and ((actor_role = 'customer' and b.customer_id = actor_id) or (actor_role = 'vendor' and b.assigned_vendor_id = actor_id))
+      union all
+      select 1 from public.projects p where ((actor_role = 'customer' and p.customer_id = actor_id)
+        or (actor_role = 'vendor' and p.vendor_id = actor_id))
+        and ((to_jsonb(p)->>'proforma_invoice_url') = file_ref or exists (select 1 from public.project_milestones m where m.project_id = p.id and file_ref = any(m.attachment_urls))
+          or exists (select 1 from public.project_messages m where m.project_id = p.id and file_ref = any(m.attachment_urls)))
+      union all
+      select 1 from public.vendors v where actor_role = 'vendor' and v.id = actor_id and (v.id_proof_url = file_ref or file_ref = any(v.verification_documents))
+    )
+  end;
+$$;
+revoke all on function public.can_read_private_file(text,text,uuid) from public, anon, authenticated;
+grant execute on function public.can_read_private_file(text,text,uuid) to service_role;
+
+commit;

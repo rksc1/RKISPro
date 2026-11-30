@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
   const paymentType = String(body?.payment_type ?? "");
   const amount = Number(body?.amount ?? 0);
 
-  if (!projectId || !isCustomerPaymentType(paymentType) || !Number.isFinite(amount) || amount <= 0) {
+  if (!projectId || !isCustomerPaymentType(paymentType) || !Number.isFinite(amount) || amount <= 0 || Number(amount.toFixed(2)) !== amount) {
     return NextResponse.json({ error: "Invalid payment request" }, { status: 400 });
   }
 
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   }
 
   const activePending = await getPendingRazorpayPayment({ customerId: customer.id, projectId, paymentType });
-  if (activePending && !activePending.razorpayOrderId) {
+  if (activePending && !activePending.razorpayOrderId && Date.now() - Date.parse(activePending.createdAt) < 15 * 60 * 1000) {
     return NextResponse.json(
       { error: "A Razorpay order is already being prepared for this payment. Please wait a moment and try again." },
       { status: 409 }
@@ -70,17 +70,22 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const payment = await createPayment({
-    projectId,
-    paymentType,
-    paymentDirection: "customer_to_platform",
-    amount,
-    status: "pending",
-    paymentMethod: "razorpay",
-    notes: `Online ${paymentType} payment initiated by customer`,
-    createdByRole: "customer",
-    createdById: customer.id
-  });
+  let payment;
+  try {
+    payment = await createPayment({
+      projectId,
+      paymentType,
+      paymentDirection: "customer_to_platform",
+      amount,
+      status: "pending",
+      paymentMethod: "razorpay",
+      notes: `Online ${paymentType} payment initiated by customer`,
+      createdByRole: "customer",
+      createdById: customer.id
+    });
+  } catch {
+    return NextResponse.json({ error: "Balance or pending order changed. Refresh and retry." }, { status: 409 });
+  }
 
   try {
     const order = await createRazorpayOrder(amount, payment.id, {

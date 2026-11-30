@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminFromCookie } from "@/lib/auth";
 import { createActivityLog, createNotification } from "@/services/notification-service";
-import { updateMarketplaceRequestStatus } from "@/services/marketplace-request-service";
 import { getVendorQuoteWithRequest, updateVendorQuoteReview } from "@/services/vendor-quote-service";
 
 function isReviewStatus(value: string): value is "approved" | "rejected" {
@@ -31,13 +30,12 @@ export async function POST(
     quoteId,
     status,
     adminId: admin.id,
+    ready: quotesReady,
+    spread: Number(formData.get("spread") ?? 10),
     adminNotes: String(formData.get("adminNotes") ?? "").trim()
   });
   const quoteWithRequest = await getVendorQuoteWithRequest(quoteId);
 
-  if (quotesReady && quoteWithRequest?.request) {
-    await updateMarketplaceRequestStatus(quoteWithRequest.request.id, "quotes_ready");
-  }
 
   if (status === "approved" && quoteWithRequest?.request?.customerId) {
     await createNotification({

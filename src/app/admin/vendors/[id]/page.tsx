@@ -1,3 +1,4 @@
+import { QcSetup } from "@/components/admin/QcSetup";
 import { redirect } from "next/navigation";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +25,7 @@ export default async function AdminVendorDetailPage({ params }: { params: Promis
 
   return (
     <AdminLayout title="Vendor Detail">
+      <QcSetup kind="workshop" id={vendor.id} />
       <div className="flex justify-end">
         <Button href="/admin/vendors" variant="secondary">Back</Button>
       </div>

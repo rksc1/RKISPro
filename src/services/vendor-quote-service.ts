@@ -152,15 +152,16 @@ export async function getApprovedQuotesForCustomerRequest(requestId: string, cus
     .eq("status", "approved")
     .order("is_recommended", { ascending: false })
     .order("execution_fit_score", { ascending: false, nullsFirst: false })
-    .order("amount", { ascending: true })
+    .order("buyer_amount", { ascending: true })
     .returns<Array<VendorQuoteRow & { vendors: VendorRow | null }>>();
 
   if (error) throw new Error(error.message);
 
   return {
     request,
-    quotes: data.map((row) => ({
+    quotes: data.filter(row => row.buyer_amount != null).map((row) => ({
       ...mapQuote(row),
+      amount: Number(row.buyer_amount),
       vendor: row.vendors
         ? {
             id: row.vendors.id,
@@ -185,24 +186,13 @@ export async function updateVendorQuoteReview(input: {
   status: Extract<VendorQuoteStatus, "approved" | "rejected">;
   adminId: string;
   adminNotes?: string;
+  ready: boolean;
+  spread: number;
 }) {
-  const supabase = getSupabase();
-
-  const { data, error } = await supabase
-    .from("vendor_quotes")
-    .update({
-      status: input.status,
-      admin_notes: input.adminNotes ?? null,
-      reviewed_at: new Date().toISOString(),
-      reviewed_by: input.adminId,
-      updated_at: new Date().toISOString()
-    })
-    .eq("id", input.quoteId)
-    .select("*")
-    .single<VendorQuoteRow>();
-
+  const { data, error } = await getSupabase().rpc("review_quote", { qid: input.quoteId, decision: input.status,
+    reviewer: input.adminId, note: input.adminNotes ?? "", ready: input.ready, spread: input.spread });
   if (error) throw new Error(error.message);
-  return mapQuote(data);
+  return mapQuote(data as VendorQuoteRow);
 }
 
 export async function getVendorQuoteWithRequest(quoteId: string) {

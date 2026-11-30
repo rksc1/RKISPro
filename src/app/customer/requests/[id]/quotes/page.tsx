@@ -74,6 +74,7 @@ export default async function CustomerQuoteComparisonPage({
                     actionLabel="Award Vendor"
                   >
                     <form action={`/api/customer/requests/${request.id}/select-vendor`} method="post">
+                      <input type="hidden" name="buyerAmount" value={quote.amount} />
                       <input type="hidden" name="quoteId" value={quote.id} />
                       <Button type="submit">Confirm Award</Button>
                     </form>

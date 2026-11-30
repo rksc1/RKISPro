@@ -12,6 +12,8 @@ export type PaymentRow = {
   status: PaymentStatus;
   payment_method: string | null;
   reference_number: string | null;
+  refunded_amount?: number;
+  release_reference?: string | null;
   notes: string | null;
   razorpay_order_id: string | null;
   razorpay_payment_id: string | null;
@@ -37,6 +39,8 @@ export type Payment = {
   status: PaymentStatus;
   paymentMethod: string | null;
   referenceNumber: string | null;
+  refundedAmount: number;
+  releaseReference: string | null;
   notes: string | null;
   razorpayOrderId: string | null;
   razorpayPaymentId: string | null;

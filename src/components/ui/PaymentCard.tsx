@@ -17,6 +17,8 @@ export function PaymentCard({ payment, actions }: { payment: Payment; actions?: 
         </div>
         <div className="grid gap-2 text-sm md:grid-cols-4">
           <span><strong>Amount:</strong> <AmountDisplay amount={payment.amount} /></span>
+          {payment.refundedAmount > 0 && <span><strong>Refunded</strong> <AmountDisplay amount={payment.refundedAmount} /></span>}
+          {payment.releaseReference && <span><strong>Release reference</strong> {payment.releaseReference}</span>}
           <span><strong>Method:</strong> {payment.paymentMethod ?? "Not set"}</span>
           <span><strong>Reference:</strong> {payment.referenceNumber ?? "Not set"}</span>
           <span><strong>Paid at:</strong> {payment.paidAt ? new Date(payment.paidAt).toLocaleDateString("en-IN") : "Not paid"}</span>

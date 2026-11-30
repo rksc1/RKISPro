@@ -24,7 +24,7 @@ export async function POST(
   const formData = await request.formData();
   const status = String(formData.get("status") ?? "");
   if (!isPaymentStatus(status)) return NextResponse.json({ error: "Invalid payment status" }, { status: 400 });
-  if (existingPayment.paymentMethod === "razorpay" && existingPayment.status === "paid") {
+  if (existingPayment.paymentMethod === "razorpay" || existingPayment.paymentDirection === "platform_to_vendor") {
     await updatePaymentNotes({
       projectId,
       paymentId,
@@ -42,14 +42,22 @@ export async function POST(
     return NextResponse.redirect(new URL(`/admin/projects/${projectId}/finance`, request.url), 303);
   }
 
-  const payment = await updatePaymentStatus({
-    projectId,
-    paymentId,
-    status,
-    paymentMethod: String(formData.get("paymentMethod") ?? "").trim(),
-    referenceNumber: String(formData.get("referenceNumber") ?? "").trim(),
-    notes: String(formData.get("notes") ?? "").trim()
-  });
+  if (String(formData.get("paymentMethod") ?? "").trim().toLowerCase() === "razorpay") {
+    return NextResponse.json({ error: "Gateway receipts are updated by the webhook" }, { status: 400 });
+  }
+  let payment;
+  try {
+    payment = await updatePaymentStatus({
+      projectId,
+      paymentId,
+      status,
+      paymentMethod: String(formData.get("paymentMethod") ?? "").trim(),
+      referenceNumber: String(formData.get("referenceNumber") ?? "").trim(),
+      notes: String(formData.get("notes") ?? "").trim()
+    });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid receipt change" }, { status: 409 });
+  }
   const financial = await recalculateProjectFinancial(projectId);
 
   const notifications = [];

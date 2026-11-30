@@ -1,8 +1,10 @@
 import { cloudinary } from "@/lib/cloudinary";
+import { storePrivateFile } from "@/lib/private-storage";
 
 export const uploadFolders = {
   vendorLogos: "vendor-logos",
   vendorFactory: "vendor-factory",
+  vendorIdProof: "vendor-id-proof",
   rfqDocuments: "rfq-documents",
   quoteDocuments: "quote-documents",
   quickBookingImages: "quick-booking-images",
@@ -18,13 +20,18 @@ export type UploadedFile = {
 };
 
 export async function uploadFile(file: File, folder: UploadFolder): Promise<UploadedFile> {
+  if (file.size <= 0 || file.size > 20 * 1024 * 1024) throw new Error("Upload a file between 1 byte and 20 MiB");
+  if (folder !== uploadFolders.vendorLogos && folder !== uploadFolders.vendorFactory) {
+    return storePrivateFile(file, folder);
+  }
   const buffer = Buffer.from(await file.arrayBuffer());
 
   return new Promise<UploadedFile>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
         folder,
-        resource_type: "auto"
+        resource_type: "image",
+        allowed_formats: ["jpg", "jpeg", "png", "webp", "gif", "avif"]
       },
       (error, result) => {
         if (error || !result) {
@@ -45,5 +52,7 @@ export async function uploadFile(file: File, folder: UploadFolder): Promise<Uplo
 
 export async function uploadFiles(files: File[], folder: UploadFolder) {
   const realFiles = files.filter((file) => file.size > 0);
-  return Promise.all(realFiles.map((file) => uploadFile(file, folder)));
+  const uploads: UploadedFile[] = [];
+  for (const file of realFiles) uploads.push(await uploadFile(file, folder));
+  return uploads;
 }

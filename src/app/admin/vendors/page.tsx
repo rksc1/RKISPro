@@ -1,3 +1,4 @@
+import { requireRole } from "@/lib/auth/require-role";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -15,6 +16,7 @@ export default async function AdminVendorsPage({
 }: {
   searchParams: Promise<{ location?: string; services?: string; machinery?: string; vendorType?: VendorType | ""; verificationStatus?: VendorVerificationStatus | ""; city?: string }>;
 }) {
+  await requireRole("admin");
   const filters = await searchParams;
   const vendors = await getVendors(filters);
 

@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-    --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-jakarta: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
     /* Premium color tokens */
     --color-navy-950: #020D14;
