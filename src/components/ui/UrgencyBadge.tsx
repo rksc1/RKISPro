@@ -7,5 +7,5 @@ const styles: Record<QuickBookingUrgency, string> = {
 };
 
 export function UrgencyBadge({ urgency }: { urgency: QuickBookingUrgency }) {
-  return <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ring-1 ${styles[urgency]}`}>{urgency}</span>;
+  return <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ring-1 ${styles[urgency]}`}>{urgency}</span>;
 }

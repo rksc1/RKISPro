@@ -16,8 +16,8 @@ const features = [
   },
   {
     icon: Users,
-    title: "3–5 Matched Contractors",
-    body: "We match only 3–5 verified contractors per job based on their skills, equipment, location, and track record.",
+    title: "Capability-based workshop matching",
+    body: "We shortlist suitable workshops based on capability, equipment, location, approval status and job fit.",
     color: "amber",
   },
   {

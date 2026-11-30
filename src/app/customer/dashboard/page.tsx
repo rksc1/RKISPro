@@ -81,7 +81,7 @@ export default async function CustomerDashboardPage() {
       href: "/customer/projects",
     },
     {
-      label: "Audited Machine Shops",
+      label: "Workshop options",
       value: "—",
       note: "Available workshops depend on your job and location",
       href: "/customer/vendors",
@@ -103,7 +103,7 @@ export default async function CustomerDashboardPage() {
                   Structured Quotes Ready for Review ({quotesReadyRequests.length})
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  RKISPro has audited and matched contractor bids for:{" "}
+                  RKISPro has reviewed matched workshop quotes for:{" "}
                   <strong>{quotesReadyRequests[0]?.projectTitle}</strong>
                 </p>
               </div>
@@ -112,7 +112,7 @@ export default async function CustomerDashboardPage() {
               href={`/customer/requests/${quotesReadyRequests[0]?.id}/quotes`}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-teal-700"
             >
-              <span>Compare Contractor Bids</span>
+              <span>Compare Workshop Quotes</span>
               <ArrowRight className="size-3.5" />
             </Link>
           </div>
@@ -142,6 +142,30 @@ export default async function CustomerDashboardPage() {
         ))}
       </div>
 
+      <section className="ui-panel grid gap-4 p-4 sm:p-5" aria-labelledby="next-actions-title">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="ui-eyebrow">Operations queue</p>
+            <h2 id="next-actions-title" className="mt-1 text-lg font-bold text-slate-900">What needs your attention</h2>
+          </div>
+          <span className="text-xs text-slate-500">Keep requirements moving with one clear next step.</span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Link href="/customer/request/new" className="rounded-lg border border-dashed border-teal-300 bg-teal-50/50 p-3 transition hover:border-teal-500 hover:bg-teal-50">
+            <span className="text-xs font-bold text-teal-800">Start a requirement</span>
+            <span className="mt-1 block text-xs text-teal-700">Share a drawing, sketch or site photo.</span>
+          </Link>
+          <Link href="/customer/requests" className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 transition hover:border-teal-400 hover:bg-white">
+            <span className="text-xs font-bold text-slate-800">Review requirements</span>
+            <span className="mt-1 block text-xs text-slate-500">Check intake status and workshop quotes.</span>
+          </Link>
+          <Link href="/customer/projects" className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 transition hover:border-teal-400 hover:bg-white">
+            <span className="text-xs font-bold text-slate-800">Check active work</span>
+            <span className="mt-1 block text-xs text-slate-500">See milestone evidence and release actions.</span>
+          </Link>
+        </div>
+      </section>
+
       {/* 4-Pillar Engineering & Procurement Launchers */}
       <div>
         <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">
@@ -160,7 +184,7 @@ export default async function CustomerDashboardPage() {
                 Post Managed RFQ
               </h3>
               <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                Upload CAD step files or technical drawings for structured, audited bids.
+                Upload a PDF, sketch, photo or CAD file for structured workshop matching.
               </p>
             </div>
             <div className="mt-4 flex items-center text-xs font-bold text-teal-600">
@@ -223,7 +247,7 @@ export default async function CustomerDashboardPage() {
                 Emergency Breakdown Visit
               </h3>
               <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                Need urgent on-site repair? Technician dispatched to your plant gate in &lt; 4 hours.
+                Share the breakdown context and location so the operations desk can review site support options.
               </p>
             </div>
             <div className="mt-4 flex items-center text-xs font-bold text-amber-600">
@@ -241,7 +265,7 @@ export default async function CustomerDashboardPage() {
             <div>
               <h2 className="text-lg font-bold text-slate-900">Active Production Projects</h2>
               <p className="text-xs text-slate-500">
-                Real-time milestone tracking, dimensional QC gates, and CBIC tax invoices.
+                Recorded milestone status, dimensional QC evidence, and tax invoice visibility.
               </p>
             </div>
             <Link

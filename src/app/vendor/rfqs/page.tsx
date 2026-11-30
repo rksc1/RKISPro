@@ -37,7 +37,7 @@ export default async function VendorRfqsPage() {
                     {notification.request.serviceType} | {notification.request.materialType} | {notification.request.location}
                   </p>
                 </div>
-                <span className={`w-max rounded-full px-2.5 py-1 text-xs font-bold ${statusClasses[notification.status]}`}>
+                <span className={`inline-flex w-max items-center rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${statusClasses[notification.status]}`}>
                   {notification.status}
                 </span>
               </div>
@@ -76,7 +76,7 @@ export default async function VendorRfqsPage() {
                 {notification.status === "Quoted" ? (
                   <div className="flex flex-col gap-1.5 items-start">
                     <span className="w-max rounded-full bg-emerald-100 px-3 py-1.5 text-sm font-bold text-emerald-800">
-                      Quote Submitted — Under Review
+                      Quote submitted — under review
                     </span>
                     <span className="text-xs font-medium text-muted">RKISPro is reviewing your submission.</span>
                   </div>

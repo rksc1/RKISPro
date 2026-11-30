@@ -15,7 +15,7 @@ const comparisonMatrix: ComparisonRow[] = [
   {
     aspect: "Contact Privacy",
     openDirectory: "Your mobile number is broadcast to 15–25 vendors; causes persistent spam calls.",
-    rkispro: "Zero spam calls. Drawings are routed strictly to 3–5 pre-matched machine shops.",
+    rkispro: "Drawings are shared only with suitable workshops for the assigned job and applicable NDA terms.",
   },
   {
     aspect: "Quote Transparency",
@@ -23,9 +23,9 @@ const comparisonMatrix: ComparisonRow[] = [
     rkispro: "Itemized BOM quotes: Raw material grade + machining/weld hours + coating + GST.",
   },
   {
-    aspect: "Payment & Escrow Protection",
+    aspect: "Payment and inspection controls",
     openDirectory: "100% advance wire transfer directly to vendor bank account; zero recourse.",
-    rkispro: "Milestone Nodal Escrow: Payments released in tranches only after quality checkpoint sign-off.",
+    rkispro: "Purchase-order terms and milestone releases follow approved inspection evidence and finance records.",
   },
   {
     aspect: "Quality Control (QC)",
@@ -54,7 +54,7 @@ export function ManagedVsOpenMarketplaces() {
             Why India&apos;s Engineering Teams Switch From Open Directories
           </h2>
           <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-            Open directories are lead brokers that prioritize ad spend. RKISPro is an engineered procurement platform built around machine capacity, audited drawings, and milestone escrow.
+            Open directories are lead brokers that prioritize ad spend. RKISPro is an engineered procurement platform built around capability matching, drawing confidentiality and physical QC.
           </p>
         </div>
 

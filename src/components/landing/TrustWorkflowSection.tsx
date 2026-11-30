@@ -26,8 +26,8 @@ const trustItems = [
     icon: Lock,
   },
   {
-    title: "Milestone Nodal Escrow",
-    body: "Your funds sit securely in escrow. Tranches are disbursed only after you verify dimensional inspection and milestone test certificates.",
+    title: "Recorded payment controls",
+    body: "Purchase-order terms, inspection evidence and milestone decisions are recorded for finance review.",
     icon: ShieldCheck,
   },
   {
@@ -36,8 +36,8 @@ const trustItems = [
     icon: FileCheck2,
   },
   {
-    title: "4-Gate Quality Control Protocol",
-    body: "Stage-gate sign-offs: Raw Material MTC → Dimensional Tolerance Check → Weld Structural NDT → Final Surface Finish DFT.",
+    title: "Three-gate quality control",
+    body: "Material traceability before cutting, weld and fit-up before paint, and final dimensional release before dispatch.",
     icon: CheckCircle2,
   },
   {

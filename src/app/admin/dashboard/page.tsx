@@ -28,7 +28,7 @@ export default async function AdminDashboardPage() {
     { id: "matching", name: "2. Shop Matching", count: stats.vendorMatchingQueue, href: "/admin/requests?status=Approved" },
     { id: "quotes", name: "3. Quote Audit", count: stats.quoteReviewQueue, href: "/admin/quotes" },
     { id: "projects", name: "4. Execution & QC", count: stats.projectRiskQueue, href: "/admin/projects?status=in_progress" },
-    { id: "finance", name: "5. Escrow Settle", count: stats.paymentQueue, href: "/admin/finance" },
+    { id: "finance", name: "5. Payment Controls", count: stats.paymentQueue, href: "/admin/finance" },
   ];
 
   const queueCards = [
@@ -44,7 +44,7 @@ export default async function AdminDashboardPage() {
     {
       label: "Emergency Breakdown Visits",
       value: stats.quickBookingQueue,
-      note: "Technician dispatch SLA < 4h",
+      note: "Review site context and assign availability",
       href: "/admin/quick-bookings",
       urgent: stats.quickBookingQueue > 0,
       icon: Wrench,
@@ -53,14 +53,14 @@ export default async function AdminDashboardPage() {
     {
       label: "Vendor Matching Queue",
       value: stats.vendorMatchingQueue,
-      note: "Shortlist 3–5 audited machine shops",
+      note: "Match capability, location and approval status",
       href: "/admin/requests?status=Approved",
       urgent: false,
       icon: Layers,
       color: "teal",
     },
     {
-      label: "Contractor Quote Review",
+      label: "Workshop Quote Review",
       value: stats.quoteReviewQueue,
       note: "Normalize BOM & margin before client view",
       href: "/admin/quotes",
@@ -87,9 +87,9 @@ export default async function AdminDashboardPage() {
       color: "rose",
     },
     {
-      label: "Milestone Escrow Payouts",
+      label: "Milestone Payment Releases",
       value: stats.paymentQueue,
-      note: "Pending vendor releases post-QC sign-off",
+      note: "Pending releases after QC and finance review",
       href: "/admin/finance",
       urgent: stats.paymentQueue > 0,
       icon: Coins,

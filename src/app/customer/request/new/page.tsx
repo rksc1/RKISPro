@@ -39,6 +39,11 @@ export default async function NewCustomerRequestPage({
   return (
     <CustomerLayout title="Request a fabrication quote">
       <Card className="mx-auto max-w-3xl">
+        <div className="mb-6 grid gap-3 border-b border-slate-200 pb-5 sm:grid-cols-3" aria-label="RFQ steps">
+          <div className="flex items-start gap-2"><span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-bold text-white">1</span><span className="text-xs font-semibold text-slate-800">Describe the job</span></div>
+          <div className="flex items-start gap-2"><span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-200 text-xs font-bold text-slate-700">2</span><span className="text-xs font-semibold text-slate-600">Add files and context</span></div>
+          <div className="flex items-start gap-2"><span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-200 text-xs font-bold text-slate-700">3</span><span className="text-xs font-semibold text-slate-600">Review and submit</span></div>
+        </div>
         {/* Quick Helper Banner */}
         <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-teal-500/25 bg-teal-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -89,7 +94,7 @@ export default async function NewCustomerRequestPage({
                   required
                 />
                 <Input
-                  label="Material or grade (enter ?unsure? if unknown)"
+                label="Material or grade (enter ‘Unsure’ if unknown)"
                   name="materialType"
                   defaultValue={params.materialType || ""}
                   placeholder="e.g. Mild Steel (Iron), Stainless Steel (SS), Aluminum"
@@ -191,7 +196,7 @@ export default async function NewCustomerRequestPage({
             <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
               <ShieldCheck className="size-5 shrink-0 text-teal-600" />
               <span>
-                <strong>Your Contact Information is Safe.</strong> Only 2–3 verified local fabricators matching your specific work and city are contacted. No spam calls.
+                <strong>Your contact information stays protected.</strong> Only suitable workshops are considered for your specific work and city. No open directory blast.
               </span>
             </div>
           </div>

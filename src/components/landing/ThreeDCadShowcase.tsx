@@ -71,7 +71,7 @@ export function ThreeDCadShowcase() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="size-3.5 text-teal-400" />
-                  <span>Verified local quote in 2–4 hours</span>
+                  <span>Technical review timeline confirmed per requirement</span>
                 </li>
               </ul>
             </div>
@@ -145,7 +145,7 @@ export function ThreeDCadShowcase() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="size-3.5 text-blue-400" />
-                  <span>Interactive 3D viewer available</span>
+                  <span>Private drawing and file review workflow</span>
                 </li>
               </ul>
             </div>
@@ -161,7 +161,7 @@ export function ThreeDCadShowcase() {
                 href="/cad-lab"
                 className="text-center text-[11px] text-teal-400 hover:text-teal-300 font-semibold py-1"
               >
-                Launch Interactive 3D CAD Lab &rarr;
+                Review technical drawing workflow &rarr;
               </Link>
             </div>
           </div>
@@ -174,9 +174,9 @@ export function ThreeDCadShowcase() {
               <Shield className="size-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-white">100% Payment &amp; Delivery Protection</p>
+              <p className="text-sm font-bold text-white">Payment and delivery evidence</p>
               <p className="text-xs text-slate-400">
-                Never lose your advance payment to unverified contractors. Funds are disbursed in milestones as work is completed.
+                Work-order terms, inspection evidence and payment decisions remain visible as the job progresses.
               </p>
             </div>
           </div>

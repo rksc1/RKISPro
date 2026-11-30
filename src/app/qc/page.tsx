@@ -31,7 +31,7 @@ async function submit(form: FormData) {
 }
 
 
-const gateNames = ["Signed PO advance", "Material before cutting", "Weld and fit-up before painting", "Dimensions before dispatch"];
+const gateNames = ["PO advance record", "Gate 1 · Material before cutting", "Gate 2 · Weld and fit-up", "Gate 3 · Dimensions before dispatch"];
 
 function InspectionForm({ projectId, gate }: { projectId: string; gate: number }) {
   return (
@@ -84,10 +84,23 @@ export default async function QualityPortal({ searchParams }: { searchParams: Pr
           {jobs.data?.length === 0 && <p className="rounded border bg-white p-6">No active assignments. Ask operations to assign a project to your inspector account.</p>}
           {jobs.data?.map((job: { project_id: string; title: string; next_gate: number; last_evidence: string | null; release_id: string | null }) => (
             <section key={job.project_id} className="grid gap-5 rounded border border-slate-200 bg-white p-5">
-              <h2 className="text-xl font-bold">{job.title}</h2>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="ui-eyebrow">Inspection assignment</p>
+                  <h2 className="mt-1 text-xl font-bold">{job.title}</h2>
+                </div>
+                <span className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-600">Gate {Math.min(job.next_gate, 3)} of 3</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3" aria-label="Inspection gate progress">
+                {["Material", "Weld / fit-up", "Final dimensions"].map((label, index) => {
+                  const complete = job.next_gate > index + 1;
+                  const current = job.next_gate === index + 1;
+                  return <div key={label} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${complete ? "border-emerald-200 bg-emerald-50 text-emerald-800" : current ? "border-amber-200 bg-amber-50 text-amber-900" : "border-slate-200 bg-slate-50 text-slate-500"}`}><span className="block text-[10px] uppercase tracking-wide opacity-70">Gate 0{index + 1}</span>{label}</div>;
+                })}
+              </div>
               <div className="grid gap-2 break-words border-b pb-4 text-sm text-slate-600">
-                <p>Latest evidence ? {job.last_evidence || "Awaiting inspection"}</p>
-                {job.release_id && <p>Latest release ID ? {job.release_id}</p>}
+                <p><strong>Latest evidence:</strong> {job.last_evidence || "Awaiting inspection"}</p>
+                {job.release_id && <p><strong>Latest release ID:</strong> {job.release_id}</p>}
               </div>
               {job.next_gate <= 3 ? <InspectionForm projectId={job.project_id} gate={job.next_gate} /> : <p className="font-semibold text-teal-800">All three physical inspection gates have passed.</p>}
               <details className="border-t pt-4">

@@ -30,7 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="bg-navy-900 text-ink antialiased">
-        {children}
+        <a className="skip-link" href="#main-content">Skip to main content</a>
+        <div id="main-content">{children}</div>
         <FloatingWhatsApp />
       </body>
     </html>

@@ -10,5 +10,5 @@ const classes: Record<MilestoneStatus, string> = {
 };
 
 export function MilestoneStatusBadge({ status }: { status: MilestoneStatus }) {
-  return <span className={`w-max rounded-full px-2.5 py-1 text-xs font-bold ${classes[status]}`}>{status.replace("_", " ")}</span>;
+  return <span className={`inline-flex w-max items-center rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${classes[status]}`}>{status.replace("_", " ")}</span>;
 }

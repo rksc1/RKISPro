@@ -9,7 +9,7 @@ const styles: Record<PaymentStatus, string> = {
 
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   return (
-    <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ring-1 ${styles[status]}`}>
+    <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ring-1 ${styles[status]}`}>
       {status}
     </span>
   );

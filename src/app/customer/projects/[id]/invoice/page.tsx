@@ -218,7 +218,7 @@ export default async function CustomerProjectInvoicePage({
 
               {latestPayment && (
                 <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-600">
-                  <span className="font-bold block text-slate-800">Escrow Payment Clearance Record:</span>
+                  <span className="font-bold block text-slate-800">Milestone Payment Release Record:</span>
                   <span>Payment Gateway: {latestPayment.paymentMethod?.toUpperCase() || "RAZORPAY"}</span>
                   {latestPayment.referenceNumber && (
                     <span className="block font-mono text-[10px]">Reference / UTR: {latestPayment.referenceNumber}</span>
@@ -248,7 +248,7 @@ export default async function CustomerProjectInvoicePage({
                 <span className="text-teal-700">₹{totalValue.toLocaleString("en-IN")}</span>
               </div>
               <div className="flex justify-between text-[11px] text-slate-500">
-                <span>Total Escrow Received:</span>
+                <span>Total Payments Recorded:</span>
                 <span className="font-semibold text-slate-800">₹{totalReceived.toLocaleString("en-IN")}</span>
               </div>
             </div>
@@ -260,7 +260,7 @@ export default async function CustomerProjectInvoicePage({
               <p className="font-bold text-slate-700">Terms & Conditions:</p>
               <ol className="mt-1 list-decimal list-inside text-[11px] text-slate-500 leading-relaxed">
                 <li>Goods & fabrication inspected as per agreed CAD tolerances & quality checklists.</li>
-                <li>Advance payments secured under RKISPro Escrow Protection.</li>
+                <li>Advance and milestone payments recorded against the work order.</li>
                 <li>Input Tax Credit (ITC) subject to reciprocal GSTR-1 & GSTR-3B filings.</li>
               </ol>
             </div>
@@ -269,7 +269,7 @@ export default async function CustomerProjectInvoicePage({
               <div className="inline-block rounded-xl border border-teal-500/30 bg-teal-50/50 px-4 py-3 text-center">
                 <ShieldCheck className="mx-auto size-6 text-teal-600" />
                 <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-teal-900">
-                  RKISPro Digital Escrow Stamp
+                  RKISPro Payment Control Record
                 </span>
                 <span className="text-[9px] text-teal-700 block">Digitally Verified & Cleared</span>
               </div>

@@ -85,7 +85,7 @@ const workOrders: CoordinatedOrder[] = [
     location: "Urla Industrial Area, Raipur",
     material: "Low-Hydrogen E7018 Electrodes & Hard Chrome Rod",
     scale: "₹38,000",
-    timeline: "24-Hour Turnaround",
+    timeline: "Timeline confirmed per requirement",
     stage: "On-Site Dye Penetrant Weld Test Clear",
     stageType: "completed",
   },

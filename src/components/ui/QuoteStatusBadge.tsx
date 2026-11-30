@@ -18,7 +18,7 @@ export function QuoteStatusBadge({ status }: { status: VendorQuoteStatus }) {
   };
 
   return (
-    <span className={`w-max rounded-full px-2.5 py-1 text-xs font-bold ${classes[status]}`}>
+    <span className={`inline-flex w-max items-center rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${classes[status]}`}>
       {labels[status]}
     </span>
   );

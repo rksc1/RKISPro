@@ -167,10 +167,10 @@ export default function AboutPage() {
               </p>
             </div>
             <h2 className="font-display mt-3 text-3xl font-extrabold text-slate-900 sm:text-4xl">
-              Audited Clusters Across India&apos;s Manufacturing Belts
+              A focused launch corridor for industrial work
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Workshops in our managed network are located in major manufacturing zones with verified logistical access.
+              We are starting with the Bilaspur and Raipur industrial belts, then expanding only after the local operating model is proven.
             </p>
           </div>
 
@@ -219,14 +219,14 @@ export default function AboutPage() {
               Quality Commitment
             </span>
             <h2 className="font-display mt-3 text-2xl sm:text-3xl font-extrabold text-white">
-              Every Work Order is Supervised by an RKISPro Manufacturing Engineer
+              Every work order follows a visible quality path
             </h2>
             <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-              When you post an industrial requirement, an RKISPro operations engineer reviews tolerances, clarifies raw material specifications, audits quotes, and confirms quality sign-offs before the corresponding workshop payout is approved.
+              When you post an industrial requirement, the RKISPro operations desk reviews tolerances, clarifies material specifications, coordinates workshop evidence and records quality sign-offs before the next payment decision.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
               <span className="font-mono text-xs font-bold text-teal-400">Gate 01</span>
               <h3 className="mt-2 text-sm font-bold text-white">Raw Material MTC</h3>
@@ -234,18 +234,13 @@ export default function AboutPage() {
             </div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
               <span className="font-mono text-xs font-bold text-teal-400">Gate 02</span>
-              <h3 className="mt-2 text-sm font-bold text-white">Dimensional CMM</h3>
-              <p className="mt-1 text-xs text-slate-300">Verification against 2D/3D CAD tolerances.</p>
+              <h3 className="mt-2 text-sm font-bold text-white">Weld and fit-up</h3>
+              <p className="mt-1 text-xs text-slate-300">Review visible joints and fit-up before primer or paint.</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
               <span className="font-mono text-xs font-bold text-teal-400">Gate 03</span>
-              <h3 className="mt-2 text-sm font-bold text-white">Weld NDT &amp; Hydro</h3>
-              <p className="mt-1 text-xs text-slate-300">DPT, ultrasonic, and pressure leak checks.</p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
-              <span className="font-mono text-xs font-bold text-teal-400">Gate 04</span>
-              <h3 className="mt-2 text-sm font-bold text-white">Surface DFT &amp; Gate Pass</h3>
-              <p className="mt-1 text-xs text-slate-300">Paint micron thickness &amp; transport Lorry Receipt.</p>
+              <h3 className="mt-2 text-sm font-bold text-white">Final dimensional release</h3>
+              <p className="mt-1 text-xs text-slate-300">Record finished measurements and dispatch evidence.</p>
             </div>
           </div>
         </div>

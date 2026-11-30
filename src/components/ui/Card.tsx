@@ -9,7 +9,7 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-2xl p-5 bg-surface border border-edge shadow-sm ${className}`}
+      className={`ui-panel p-5 ${className}`}
     >
       {children}
     </section>

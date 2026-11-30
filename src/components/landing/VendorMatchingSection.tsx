@@ -28,7 +28,7 @@ const protocols: VettingProtocol[] = [
     tag: "Uptime Assurance",
     icon: Zap,
     description: "Verified sanctioned industrial power load (kVA) and dedicated diesel generator backup to prevent thermal and delivery delays.",
-    criteria: "Guaranteed uninterrupted run time",
+    criteria: "Reviewed production capacity",
   },
   {
     title: "Primary Mill Material Traceability",

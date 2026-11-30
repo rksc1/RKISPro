@@ -95,7 +95,7 @@ export function HeroBanner() {
                 href="/customer/request/new"
                 className="btn-primary gap-2 shadow-lg shadow-teal-500/20 text-sm font-bold px-6 py-3.5 text-center justify-center min-h-[48px]"
               >
-                <span>Get Instant Quote</span>
+                <span>Start an RFQ</span>
                 <span className="text-xs font-semibold opacity-90 hidden md:inline">• Upload Photo/Sketch</span>
                 <ArrowRight className="size-4 shrink-0" />
               </Link>

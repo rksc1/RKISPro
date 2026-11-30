@@ -5,7 +5,7 @@ const vendorBenefits = [
   "Verified shop profile with audited machinery capabilities",
   "High-intent RFQs with engineering CAD drawings upfront",
   "Zero commission on raw materials; fair standardized quotes",
-  "Milestone escrow payments held in nodal accounts before work begins",
+  "Milestone payment terms recorded before work begins",
   "Zero cold-calling; we filter out tire-kickers and low-intent queries",
   "Direct WhatsApp dispatches and automated Lorry Receipt (LR) tracking",
 ];
@@ -66,7 +66,7 @@ export function VendorCTA() {
                   href="/about"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-slate-800 hover:border-slate-600 min-h-[44px]"
                 >
-                  How Escrow Works
+                  How the work order works
                 </Link>
               </div>
             </div>

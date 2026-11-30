@@ -18,6 +18,24 @@
     --color-text-primary: #F0F6FA;
     --color-text-muted: #8BA5B4;
     --color-border: #1E3444;
+
+    /* RKISPro industrial UI tokens */
+    --ui-canvas: #f4f7f8;
+    --ui-surface: #ffffff;
+    --ui-surface-muted: #eef3f5;
+    --ui-ink: #10232d;
+    --ui-ink-muted: #5c707b;
+    --ui-line: #d7e1e5;
+    --ui-brand: #008a91;
+    --ui-brand-soft: #e4f6f7;
+    --ui-warning-soft: #fff5d9;
+    --ui-danger-soft: #feeceb;
+    --ui-success-soft: #e8f7ef;
+    --ui-radius-sm: 0.5rem;
+    --ui-radius-md: 0.75rem;
+    --ui-radius-lg: 1rem;
+    --ui-shadow-sm: 0 1px 2px rgba(16, 35, 45, 0.06);
+    --ui-shadow-md: 0 8px 24px rgba(16, 35, 45, 0.08);
   }
 
   html {
@@ -27,6 +45,16 @@
   body {
     @apply bg-canvas text-ink antialiased;
     font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: #b3f4f6;
+    color: #10232d;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(0, 168, 175, 0.4);
+    outline-offset: 2px;
   }
 
   a {
@@ -91,7 +119,7 @@
 
   /* Premium CTA button */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-slate-950 transition-all duration-200;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold text-slate-950 transition-all duration-200;
     background: linear-gradient(135deg, #00C4CC 0%, #0D9488 100%);
     box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
   }
@@ -103,7 +131,7 @@
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold text-slate-800 transition-all duration-200;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-slate-800 transition-all duration-200;
     background: #FFFFFF;
     border: 1px solid #CBD5E1;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -117,7 +145,7 @@
 
   /* Bento card - Daylight Enterprise Elevated Card */
   .bento-card {
-    @apply rounded-2xl p-6 transition-all duration-300;
+    @apply rounded-xl p-6 transition-all duration-200;
     background: #FFFFFF;
     border: 1px solid rgba(226, 232, 240, 0.9);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.03);
@@ -142,6 +170,32 @@
     background: #F0FDFA;
     border: 1px solid #CCFBF1;
     color: #0D9488;
+  }
+
+  .ui-panel {
+    @apply rounded-xl border border-edge bg-surface;
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .ui-panel-elevated {
+    @apply rounded-xl border border-edge bg-surface;
+    box-shadow: var(--ui-shadow-md);
+  }
+
+  .ui-eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-teal-700;
+  }
+
+  .ui-divider {
+    @apply border-t border-edge;
+  }
+
+  .ui-control {
+    @apply min-h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20;
+  }
+
+  .skip-link {
+    @apply fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-navy-950 px-4 py-3 text-sm font-bold text-white shadow-lg transition-transform focus:translate-y-0;
   }
 }
 

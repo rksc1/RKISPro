@@ -241,7 +241,7 @@ export function HeroSourcingWidget() {
             </div>
             <p className="mt-2.5 text-[11px] text-slate-300 leading-normal border-t border-slate-800/90 pt-2 font-medium">
               {isCustom
-                ? `3–5 audited local workshops will inspect your ${
+                ? `Suitable local workshops will review your ${
                     customItemTitle.trim() ? `"${customItemTitle.trim()}"` : "item"
                   } specifications and provide exact quotes.`
                 : "Includes material + cutting + welding + primer coat. Mobile photos & paper sketches accepted."}
@@ -359,7 +359,7 @@ export function HeroSourcingWidget() {
       {/* Trust pill footer */}
       <div className="mt-3.5 flex items-center justify-center gap-2 text-[10px] text-slate-400 font-medium border-t border-slate-800/60 pt-2.5">
         <ShieldCheck className="size-3.5 text-teal-400" />
-        <span>100% Milestone Safe · Guaranteed On-Time Delivery</span>
+        <span>Payment terms and delivery evidence are confirmed per work order</span>
       </div>
     </div>
   );

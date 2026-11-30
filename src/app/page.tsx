@@ -1,5 +1,5 @@
 import Image from "next/image";
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { StickyNavbar } from "@/components/landing/StickyNavbar";
 import { FooterSection } from "@/components/landing/FooterSection";
@@ -23,7 +23,7 @@ export default function HomePage() {
             <div>
               <p className={styles.region}>Bilaspur &amp; Raipur, Chhattisgarh</p>
               <h1>Fabrication from your drawings.</h1>
-              <p className={styles.intro}>Send a drawing, sketch or site photo. We’ll work through the specifications with you, match the job to a local workshop and inspect the work before dispatch.</p>
+              <p className={styles.intro}>Send a drawing, sketch or site photo. We&apos;ll work through the specifications with you, match the job to a suitable local workshop and inspect the work before dispatch.</p>
               <div className={styles.actions}>
                 <Link className={styles.primary} href="/customer/request/new">Request a quote <ArrowRight size={18} /></Link>
                 <Link href="/vendor/register">Register a workshop <ArrowUpRight size={16} /></Link>
@@ -53,6 +53,19 @@ export default function HomePage() {
               <div><dt>Before painting</dt><dd>Inspect welds and fit-up while the joints are still visible.</dd></div>
               <div><dt>Before dispatch</dt><dd>Measure the finished part against the drawing and record the release.</dd></div>
             </dl>
+          </section>
+          <section className={`${styles.section} ${styles.workflow}`} aria-labelledby="workflow-title">
+            <div><h2 id="workflow-title">A managed path from drawing to dispatch.</h2><p>Every requirement follows a clear operational handoff.</p></div>
+            <ol className={styles.steps}>
+              <li><span>01</span><div><h3>Share the requirement</h3><p>Upload a PDF, sketch, mobile photo or CAD file with the material, quantity and delivery context.</p></div></li>
+              <li><span>02</span><div><h3>Match the workshop</h3><p>We shortlist suitable approved workshops by capability, location and job-fit information.</p></div></li>
+              <li><span>03</span><div><h3>Inspect and release</h3><p>Material, weld/fit-up and final dimensional evidence are recorded before dispatch.</p></div></li>
+            </ol>
+          </section>
+          <section className={styles.trust} aria-label="RKISPro operating standards">
+            <div><strong>Physical workshop audits</strong><span>Capability and approval information is reviewed before matching.</span></div>
+            <div><strong>NDA-aware file handling</strong><span>Share only the drawings and documents required for the assigned work.</span></div>
+            <div><strong>Three-gate QC</strong><span>Material, process and final release checks stay visible in the job record.</span></div>
           </section>
         </div>
       </main>

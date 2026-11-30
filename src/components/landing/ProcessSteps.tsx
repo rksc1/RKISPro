@@ -15,8 +15,8 @@ const steps = [
   },
   {
     step: "03",
-    title: "Get Matched Contractors",
-    body: "3–5 verified contractors are matched based on their skills, equipment, location, timeline, and reliability.",
+    title: "Get Matched Workshops",
+    body: "Suitable workshops are matched based on capability, equipment, location, job fit and approval status.",
     color: "#F59E0B",
   },
   {
@@ -41,7 +41,7 @@ export function ProcessSteps() {
             <span className="text-teal-600">getting it done.</span>
           </h2>
           <p className="text-base leading-relaxed text-slate-600">
-            A structured 4-step workflow that replaces endless phone calls and untracked WhatsApp quotes with accountability and milestone escrow.
+            A structured 4-step workflow that replaces endless phone calls and untracked WhatsApp quotes with accountability and physical QC.
           </p>
         </div>
 

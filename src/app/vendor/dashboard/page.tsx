@@ -126,7 +126,7 @@ export default async function VendorDashboardPage() {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-bold text-slate-900 text-sm">
-                  Certified Partner Workshop · Eligible for Managed RFQs
+                  Certified partner workshop · Eligible for managed RFQs
                 </h3>
                 <VerifiedBadge badge={vendor?.verifiedBadge} score={vendor?.auditScore} size="sm" />
               </div>
@@ -175,6 +175,30 @@ export default async function VendorDashboardPage() {
         })}
       </div>
 
+      <section className="ui-panel grid gap-4 p-4 sm:p-5" aria-labelledby="vendor-queue-title">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="ui-eyebrow">Workshop operations</p>
+            <h2 id="vendor-queue-title" className="mt-1 text-lg font-bold text-slate-900">Keep your shop floor ready</h2>
+          </div>
+          <span className="text-xs text-slate-500">Complete the next action before taking on more work.</span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Link href="/vendor/rfqs" className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 transition hover:border-amber-400">
+            <span className="text-xs font-bold text-amber-900">Review assigned RFQs</span>
+            <span className="mt-1 block text-xs text-amber-800">Check drawings, material, tolerance and delivery context.</span>
+          </Link>
+          <Link href="/vendor/dashboard#profile" className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 transition hover:border-teal-400 hover:bg-white">
+            <span className="text-xs font-bold text-slate-800">Keep profile current</span>
+            <span className="mt-1 block text-xs text-slate-500">Maintain capability, machine and audit information.</span>
+          </Link>
+          <Link href="/vendor/finance" className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 transition hover:border-teal-400 hover:bg-white">
+            <span className="text-xs font-bold text-slate-800">Check payout records</span>
+            <span className="mt-1 block text-xs text-slate-500">Review approved milestone evidence and transfers.</span>
+          </Link>
+        </div>
+      </section>
+
       {/* Action Required: Assigned RFQs Awaiting Quotation */}
       {pendingQuotes.length > 0 && (
         <Card className="border-l-4 border-l-amber-500">
@@ -211,7 +235,7 @@ export default async function VendorDashboardPage() {
                   </h3>
                   <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
                     <span>{item.request.serviceType}</span>
-                    <span>•</span>
+                    <span aria-hidden="true">·</span>
                     <span>Material: <strong>{item.request.materialType}</strong></span>
                     <span>•</span>
                     <span>Plant: {item.request.location}</span>
@@ -281,11 +305,11 @@ export default async function VendorDashboardPage() {
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
                     <span>Buyer: <strong>{project.customer?.companyName || "Industrial Client"}</strong></span>
-                    <span>•</span>
+                    <span aria-hidden="true">·</span>
                     <span>Contract Value: <strong>₹{Number(project.projectValue || 0).toLocaleString("en-IN")}</strong></span>
                     {project.expectedDeliveryDate && (
                       <>
-                        <span>•</span>
+                        <span aria-hidden="true">·</span>
                         <span>Delivery SLA: {project.expectedDeliveryDate}</span>
                       </>
                     )}
