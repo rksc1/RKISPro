@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { CustomerLayout } from "@/components/layout/CustomerLayout";
-import { Button } from "@/components/ui/Button";
+import { SubmissionForm } from "@/components/ui/SubmissionForm";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -38,20 +38,7 @@ export default async function CustomerQuoteComparisonPage({
           <p className="text-sm text-muted">
             Review amount alongside delivery timeline, vendor capability, verification status, admin notes, and execution risk before awarding.
           </p>
-          <div className="grid gap-3 pt-2 md:grid-cols-3">
-            <div className="rounded-lg border border-line bg-canvas p-4">
-              <span className="text-xs font-bold uppercase tracking-wide text-muted">Comparison priority</span>
-              <strong className="mt-1 block text-slate-950">Execution fit first</strong>
-            </div>
-            <div className="rounded-lg border border-line bg-canvas p-4">
-              <span className="text-xs font-bold uppercase tracking-wide text-muted">Approved quotations</span>
-              <strong className="mt-1 block text-slate-950">{quotes.length}</strong>
-            </div>
-            <div className="rounded-lg border border-line bg-canvas p-4">
-              <span className="text-xs font-bold uppercase tracking-wide text-muted">Decision support</span>
-              <strong className="mt-1 block text-slate-950">Timeline, capability, risk</strong>
-            </div>
-          </div>
+          <p className="text-sm font-semibold text-slate-800">{quotes.length} approved quotations</p>
         </div>
       </Card>
 
@@ -70,18 +57,18 @@ export default async function CustomerQuoteComparisonPage({
                 request.status === "quotes_ready" ? (
                   <ConfirmDialog
                     title="Award to this vendor?"
-                    description="This will award the project to the selected vendor and mark other approved quotations as not selected."
+                    description={`Award to ${quote.vendor?.companyName ?? "this workshop"} for INR ${Number(quote.amount).toLocaleString("en-IN")} with the quoted timeline of ${quote.timeline}. Confirm that you have reviewed the scope and exclusions.`}
                     actionLabel="Award Vendor"
                   >
-                    <form action={`/api/customer/requests/${request.id}/select-vendor`} method="post">
+                    <SubmissionForm label="Confirm award" successPath="/customer/projects" action={`/api/customer/requests/${request.id}/select-vendor`}>
                       <input type="hidden" name="buyerAmount" value={quote.amount} />
                       <input type="hidden" name="quoteId" value={quote.id} />
-                      <Button type="submit">Confirm Award</Button>
-                    </form>
+                      
+                    </SubmissionForm>
                   </ConfirmDialog>
                 ) : (
                   <div className="rounded-md border border-line bg-canvas p-3 text-sm font-semibold text-muted text-center">
-                    RKISPro is finalising quotations for comparison. You&apos;ll be notified when ready.
+                    {request.status === "awarded" ? "This enquiry has been awarded. Follow progress in Projects." : "RKISPro is finalising quotations. You will be notified when they are ready."}
                   </div>
                 )
               }

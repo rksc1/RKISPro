@@ -10,8 +10,8 @@ export default function VendorRegisterPage() {
           Back to role selection
         </Link>
         <div className="mt-5">
-          <h1 className="text-3xl font-black text-white">Vendor onboarding</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-300">Submit your industrial supplier profile for RKISPro admin approval.</p>
+          <h1 className="text-3xl font-black text-white">Register your workshop or trade</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-300">Create your account, confirm your email, then complete the workshop review. Prepare your contact details and identity documents. Each upload can be up to 20 MiB, with a 40 MiB submission limit.</p>
         </div>
         <div className="mt-6">
           <VendorTypeSelector />

@@ -12,6 +12,8 @@ export function Textarea({ label, id, className = "", error, ...props }: Textare
     <label className="grid gap-1.5 text-sm font-semibold text-slate-700" htmlFor={textareaId}>
       {label}
       <textarea
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? (id ?? props.name) + "-error" : props["aria-describedby"]}
         id={textareaId}
         className={`rounded-xl border px-4 py-3 text-sm font-normal outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-2 focus:ring-brand/30 ${
           error
@@ -20,7 +22,7 @@ export function Textarea({ label, id, className = "", error, ...props }: Textare
         } ${className}`}
         {...props}
       />
-      {error && <span className="text-xs font-medium text-red-500">{error}</span>}
+      {error && <span id={(id ?? props.name) + "-error"} className="text-xs font-medium text-red-500">{error}</span>}
     </label>
   );
 }

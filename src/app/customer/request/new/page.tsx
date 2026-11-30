@@ -33,10 +33,11 @@ export default async function NewCustomerRequestPage({
 }) {
   const params = searchParams ? await searchParams : {};
   const hasPreFilledBudget = Boolean(params.budgetRange || params.quantity);
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999";
+  const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/[^0-9]/g, "");
+  const hasWhatsApp = /^[1-9][0-9]{7,14}$/.test(whatsappNumber) && whatsappNumber !== "919999999999";
 
   return (
-    <CustomerLayout title="Post Metal Work Requirement">
+    <CustomerLayout title="Request a fabrication quote">
       <Card className="mx-auto max-w-3xl">
         {/* Quick Helper Banner */}
         <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-teal-500/25 bg-teal-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -54,7 +55,7 @@ export default async function NewCustomerRequestPage({
               </p>
             </div>
           </div>
-          <a
+          {hasWhatsApp && <a
             href={`https://wa.me/${whatsappNumber}?text=Hi%20RKISPro%2C%20I%20have%20a%20metal%20fabrication%20requirement%20and%20want%20a%20quote.`}
             target="_blank"
             rel="noopener noreferrer"
@@ -62,13 +63,13 @@ export default async function NewCustomerRequestPage({
           >
             <MessageSquare className="size-3.5" />
             <span>Send on WhatsApp</span>
-          </a>
+          </a>}
         </div>
 
         <ManagedRFQForm>
           <div className="grid gap-8">
             <Section
-              title="1. What Do You Need Fabricated?"
+              title="Describe the job"
               helper="Tell us what you want to make. Plain language is completely fine!"
             >
               <Input
@@ -88,9 +89,9 @@ export default async function NewCustomerRequestPage({
                   required
                 />
                 <Input
-                  label="Metal Type (if known)"
+                  label="Material or grade (enter ?unsure? if unknown)"
                   name="materialType"
-                  defaultValue={params.materialType || "Mild Steel (Iron)"}
+                  defaultValue={params.materialType || ""}
                   placeholder="e.g. Mild Steel (Iron), Stainless Steel (SS), Aluminum"
                   required
                 />
@@ -112,7 +113,7 @@ export default async function NewCustomerRequestPage({
                   Upload Photos, Sketches or Drawings
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Attach photos taken with your mobile, hand-drawn paper sketches, PDFs, or CAD files (.jpg, .png, .pdf, .dwg)
+                  Attach a photo, PDF, sketch or CAD file. Maximum 20 MiB per file and 40 MiB per submission, including form data.
                 </p>
                 <div className="mt-3 max-w-sm mx-auto">
                   <Input
@@ -129,7 +130,7 @@ export default async function NewCustomerRequestPage({
                 <Input
                   label="Your City / Area / Pincode"
                   name="location"
-                  placeholder="e.g. Bilaspur / Raipur / Pune MIDC"
+                  placeholder="e.g. Sirgitti, Bilaspur / Urla, Raipur"
                   required
                 />
                 <Input label="Expected Completion Date" name="expectedDeadline" type="date" required />

@@ -52,7 +52,7 @@ export default function ContactPage() {
 
       {/* Main Content Area - Light Slate */}
       <section className="page-shell py-12 sm:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
           {/* Left: Contact Info & Operational Hubs */}
           <div className="grid gap-6">
             {/* SLA & Direct Channel Strip */}
@@ -149,7 +149,7 @@ export default function ContactPage() {
               </p>
             </div>
 
-            <form className="grid gap-4">
+            <form className="grid min-w-0 gap-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <Input label="Your Name" name="name" placeholder="e.g. Rajesh Sharma" required />
                 <Input label="Enterprise / Company Name" name="company" placeholder="e.g. Precision Engineering Ltd" required />
@@ -164,7 +164,7 @@ export default function ContactPage() {
                 Requirement Type
                 <select
                   name="inquiryType"
-                  className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-teal-600"
+                  className="min-w-0 w-full min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-teal-600"
                 >
                   <option value="rfq">CAD Drawing / RFQ Bidding</option>
                   <option value="breakdown">Emergency Factory Breakdown Service (&lt; 4h)</option>

@@ -1,10 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { MessageSquareText } from "lucide-react";
 
 export function FloatingWhatsApp() {
+  const pathname = usePathname();
+  const portal = ["customer", "vendor", "admin", "qc"].includes(pathname.split("/")[1]);
   const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/[^0-9]/g, "");
-  if (!/^[1-9][0-9]{7,14}$/.test(phone) || phone === "919999999999") return null;
+  if (portal || !/^[1-9][0-9]{7,14}$/.test(phone) || phone === "919999999999") return null;
 
   return (
     <aside
@@ -19,7 +22,7 @@ export function FloatingWhatsApp() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with RKISPro on WhatsApp"
-        className="flex size-13 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-600/35 transition-all duration-200 hover:scale-105 hover:bg-emerald-400 focus:outline-hidden focus:ring-4 focus:ring-emerald-400/30 active:scale-95"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-600/35 transition-all duration-200 hover:scale-105 hover:bg-emerald-400 focus:outline-hidden focus:ring-4 focus:ring-emerald-400/30 active:scale-95"
       >
         <MessageSquareText className="size-6" />
       </a>

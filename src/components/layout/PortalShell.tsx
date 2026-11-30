@@ -25,14 +25,14 @@ export async function PortalShell({
     >
       <Sidebar title={sidebarTitle} links={links} />
 
-      <main className="flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-8">
+      <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-8">
         <div className="mx-auto grid max-w-6xl gap-6">
           {/* Page header */}
           <div
             className="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 bg-surface border border-edge shadow-sm"
           >
             <div>
-              <h1 className="font-display text-2xl font-bold text-slate-900">{title}</h1>
+              <h1 className="font-display break-words text-2xl font-bold text-slate-900">{title}</h1>
               <p className="mt-0.5 text-xs text-slate-500 uppercase tracking-widest">
                 RKISPro Dashboard
               </p>

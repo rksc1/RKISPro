@@ -12,6 +12,8 @@ export function Input({ label, id, className = "", error, ...props }: InputProps
     <label className="grid gap-1.5 text-sm font-semibold text-slate-700" htmlFor={inputId}>
       {label}
       <input
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? (id ?? props.name) + "-error" : props["aria-describedby"]}
         id={inputId}
         className={`min-h-11 rounded-xl border px-4 text-sm font-normal outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-2 focus:ring-brand/30 ${
           error
@@ -20,7 +22,7 @@ export function Input({ label, id, className = "", error, ...props }: InputProps
         } ${className}`}
         {...props}
       />
-      {error && <span className="text-xs font-medium text-red-500">{error}</span>}
+      {error && <span id={(id ?? props.name) + "-error"} className="text-xs font-medium text-red-500">{error}</span>}
     </label>
   );
 }

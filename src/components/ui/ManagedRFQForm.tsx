@@ -9,6 +9,7 @@ export function ManagedRFQForm({ children }: { children: ReactNode }) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     setError(null);
 
@@ -38,9 +39,9 @@ export function ManagedRFQForm({ children }: { children: ReactNode }) {
   }
 
   return (
-    <form className="grid gap-6" encType="multipart/form-data" method="post" onSubmit={handleSubmit}>
+    <form className="grid gap-6" encType="multipart/form-data" aria-busy={isSubmitting} method="post" onSubmit={handleSubmit}>
       {error ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
           {error}
         </div>
       ) : null}
@@ -51,7 +52,7 @@ export function ManagedRFQForm({ children }: { children: ReactNode }) {
         type="submit"
       >
         {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
-        {isSubmitting ? "Submitting for review..." : "Submit Industrial Requirement"}
+        {isSubmitting ? "Submitting for review..." : "Send enquiry for review"}
       </button>
     </form>
   );

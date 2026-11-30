@@ -4,13 +4,13 @@ import { AuthTextarea } from "@/components/ui/AuthTextarea";
 export function CompanyVendorForm() {
   return (
     <div className="grid gap-4">
-      <AuthField label="Workshop / Company Name" name="companyName" placeholder="e.g. Sharma Metal Fabricators / Marks Engineering" required />
+      <AuthField label="Workshop / Company Name" name="companyName" placeholder="e.g. Sharma Metal Fabricators" required />
       <AuthField label="Owner Name" name="ownerName" placeholder="e.g. Rajesh Sharma" required />
-      <AuthField label="GST Number (optional for small workshops)" name="gstNumber" placeholder="Leave empty if not registered yet" />
+      <AuthField label="GST number (required before RFQ access)" name="gstNumber" placeholder="Leave empty if not registered yet" />
       <AuthField label="Workshop Address / Area" name="workshopAddress" placeholder="e.g. Plot 12, Industrial Area, Bilaspur" required />
       <div className="grid gap-4 sm:grid-cols-2">
-        <AuthField label="City" name="city" placeholder="e.g. Bilaspur / Raipur / Pune" required />
-        <AuthField label="State" name="state" placeholder="e.g. Chhattisgarh / Maharashtra" required />
+        <AuthField label="City" name="city" placeholder="e.g. Bilaspur / Raipur" required />
+        <AuthField label="State" name="state" placeholder="e.g. Chhattisgarh" required />
       </div>
       <AuthTextarea
         label="Services You Provide"

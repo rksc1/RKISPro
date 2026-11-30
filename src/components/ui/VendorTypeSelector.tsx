@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Building2, CheckCircle2, Factory, Loader2, UserRoundCog } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -12,9 +12,30 @@ import type { VendorType } from "@/types/auth";
 export function VendorTypeSelector() {
   const [type, setType] = useState<VendorType>("individual");
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+    setError("");
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/vendor/register", { method: "POST", body: new FormData(event.currentTarget) });
+      if (response.redirected) {
+        window.location.assign(response.url);
+        return;
+      }
+      const payload = await response.json().catch(() => null);
+      setError(payload?.error ?? "Registration could not be completed. Review the details and try again.");
+    } catch {
+      setError("Connection interrupted. Your entries are still here. Check your connection and retry.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
-    <form className="grid gap-5" action="/api/vendor/register" method="post" encType="multipart/form-data" onSubmit={() => setSubmitting(true)}>
+    <form className="grid gap-5" action="/api/vendor/register" method="post" encType="multipart/form-data" onSubmit={submit} aria-busy={submitting}>
+      {error && <p role="alert" className="rounded border border-red-300 bg-red-950 p-4 text-white">{error}</p>}
       <div className="grid gap-3">
         <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-300">Register as</p>
         <div className="grid gap-3 md:grid-cols-2">
@@ -95,6 +116,7 @@ function VendorTypeButton({
   return (
     <button
       className={`rounded-3xl border p-4 text-left transition ${active ? "border-teal-300/50 bg-teal-400/10 text-white shadow-lg shadow-teal-950/20" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/20 hover:bg-white/[0.07]"}`}
+      aria-pressed={active}
       onClick={onClick}
       type="button"
     >

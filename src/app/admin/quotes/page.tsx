@@ -61,16 +61,14 @@ export default async function AdminQuotesPage({
                   <span>Vendor: {quote.vendor?.companyName ?? "N/A"}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <form className="flex gap-2" action={`/api/admin/quotes/${quote.id}/status`} method="post">
+                  <form className="grid w-full gap-3 rounded border border-line p-4" action={`/api/admin/quotes/${quote.id}/status`} method="post">
                     <Input label="Buyer gross spread (%)" name="spread" type="number" min={10} max={12} step="0.01" defaultValue={10} required />
                     <input type="hidden" name="status" value="approved" />
-                    <Button type="submit">Approve</Button>
-                  </form>
-                  <form className="flex gap-2" action={`/api/admin/quotes/${quote.id}/status`} method="post">
-                    <Input label="Buyer gross spread (%)" name="spread" type="number" min={10} max={12} step="0.01" defaultValue={10} required />
-                    <input type="hidden" name="status" value="approved" />
-                    <input type="hidden" name="quotesReady" value="true" />
-                    <Button type="submit" variant="secondary">Approve & Mark Comparison Ready</Button>
+                    <label className="flex items-start gap-3 text-sm text-slate-700">
+                      <input type="checkbox" name="quotesReady" value="true" className="mt-1 size-4" />
+                      Make approved quotations available for buyer comparison after this approval.
+                    </label>
+                    <Button type="submit">Approve quotation</Button>
                   </form>
                   <form className="flex flex-wrap gap-2" action={`/api/admin/quotes/${quote.id}/status`} method="post">
                     <input type="hidden" name="status" value="rejected" />

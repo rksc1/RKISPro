@@ -1,3 +1,4 @@
+import Image from "next/image";
 ﻿import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { StickyNavbar } from "@/components/landing/StickyNavbar";
@@ -28,7 +29,7 @@ export default function HomePage() {
                 <Link href="/vendor/register">Register a workshop <ArrowUpRight size={16} /></Link>
               </div>
             </div>
-            <figure className={styles.sheet} aria-label="Illustrative workshop drawing of a rectangular mounting plate with four fixing holes">
+            <div className={styles.visual}><figure className={styles.photo}><Image src="/images/workshop-lathe.jpg" width={1400} height={946} priority alt="Manual lathe, metal stock and machining swarf in a workshop" /><figcaption>Illustrative workshop photograph / <a href="https://unsplash.com/photos/bFAhAcnJa_Y">Unsplash</a></figcaption></figure><figure className={styles.sheet} aria-label="Illustrative workshop drawing of a rectangular mounting plate with four fixing holes">
               <div className={styles.plot} aria-hidden="true">
                 <div className={styles.part}>
                   <span className={styles.width}>160</span><span className={styles.height}>90</span>
@@ -36,7 +37,7 @@ export default function HomePage() {
                 </div>
               </div>
               <figcaption><strong>Mounting plate</strong><span>Sample drawing · mm</span></figcaption>
-            </figure>
+            </figure></div>
           </section>
           <section className={styles.section} aria-labelledby="work-title">
             <div><h2 id="work-title">What do you need made?</h2><p>Choose a starting point for your enquiry.</p></div>

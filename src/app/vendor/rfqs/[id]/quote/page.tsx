@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { VendorLayout } from "@/components/layout/VendorLayout";
-import { Button } from "@/components/ui/Button";
+import Link from "next/link";
+import { SubmissionForm } from "@/components/ui/SubmissionForm";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -24,18 +25,20 @@ export default async function VendorQuotePage({
   return (
     <VendorLayout title="Submit quotation">
       <Card className="max-w-2xl">
-        <form className="grid gap-4" action={`/api/vendor/rfqs/${notification.id}/quote`} method="post" encType="multipart/form-data">
-          <Input label="Amount" name="amount" type="number" min={0} step="0.01" required />
+        <Link href="/vendor/rfqs" className="mb-4 inline-block text-sm font-semibold text-teal-700">Back to assigned enquiries</Link>
+        <p className="mb-5 text-sm text-slate-600">Include the full workshop price and state what it covers. RKISPro reviews your quotation before sharing a buyer offer.</p>
+        <SubmissionForm label="Submit quotation for review" successPath="/vendor/rfqs" action={`/api/vendor/rfqs/${notification.id}/quote`}>
+          <Input label="Workshop quotation (INR)" name="amount" type="number" min={0.01} step="0.01" required />
           <Input label="Timeline" name="timeline" placeholder="Example: 15 working days" required />
-          <Textarea label="Notes" name="notes" rows={5} required />
+          <Textarea label="Scope, inclusions and exclusions" name="notes" rows={5} required />
           <Input
-            label="Attachment"
+            label="Supporting quotation (optional)"
             name="attachment"
             type="file"
             accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
           />
-          <Button type="submit">Submit Quotation</Button>
-        </form>
+          <p className="text-xs text-slate-600">Maximum attachment size 20 MiB. After submission, track the review from Assigned RFQs.</p>
+        </SubmissionForm>
       </Card>
     </VendorLayout>
   );

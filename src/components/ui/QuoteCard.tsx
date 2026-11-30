@@ -32,12 +32,12 @@ type QuoteCardProps = {
 
 export function QuoteCard({ quote, footer }: QuoteCardProps) {
   const location = [quote.vendor?.city, quote.vendor?.state].filter(Boolean).join(", ") || quote.vendor?.location;
-  const executionFitLabel = quote.executionFitScore ? `${quote.executionFitScore}/100` : "Admin review pending";
+  const executionFitLabel = quote.executionFitScore != null ? `${quote.executionFitScore}/100` : "Admin review pending";
   const riskLabel = quote.riskNotes ?? "No admin risk notes";
   const recommendationLabel = quote.isRecommended
     ? "Recommended Vendor"
     : quote.executionFitScore && quote.executionFitScore >= 80
-      ? "Best Execution Fit"
+      ? "Execution fit reviewed"
       : null;
 
   return (
@@ -63,7 +63,7 @@ export function QuoteCard({ quote, footer }: QuoteCardProps) {
             <QuoteStatusBadge status={quote.status} />
           </div>
         </div>
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-lg border border-line bg-canvas p-4">
             <span className="text-xs font-bold uppercase tracking-wide text-muted">Execution fit</span>
             <strong className="mt-1 block text-lg text-slate-950">{executionFitLabel}</strong>
@@ -77,8 +77,8 @@ export function QuoteCard({ quote, footer }: QuoteCardProps) {
             <strong className="mt-1 block text-lg text-slate-950">{quote.vendor?.verificationStatus ?? "Under review"}</strong>
           </div>
           <div className="rounded-lg border border-line bg-white p-4">
-            <span className="text-xs font-bold uppercase tracking-wide text-muted">Quote amount</span>
-            <strong className="mt-1 block text-base text-slate-800">INR {Number(quote.amount).toLocaleString("en-IN")}</strong>
+            <span className="text-xs font-bold uppercase tracking-wide text-muted">Buyer quote (INR)</span>
+            <strong className="mt-1 block text-xl text-slate-950">INR {Number(quote.amount).toLocaleString("en-IN")}</strong>
           </div>
         </div>
         <div className="grid gap-2 text-sm md:grid-cols-2">
