@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export const metadata = {
-  title: "3D CAD & Metrology Lab | RKISPro",
-  description: "Interactive WebGL 3D CAD Inspector and GD&T tolerance verification engine.",
+  title: "Sample 3D Viewer | RKISPro",
+  description: "An illustrative 3D part viewer. Physical inspections verify manufacturing dimensions.",
 };
 
 export default function CadLabPage() {
@@ -25,17 +25,17 @@ export default function CadLabPage() {
                 Back to Marketplace
               </Link>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-                Interactive 3D CAD &amp; Metrology Inspector
+                Sample 3D part viewer
               </h1>
               <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                Inspect 3D geometry, check critical GD&amp;T datum points, and test alloy shaders.
+                Explore an illustrative part. Manufacturing dimensions and material compliance are verified through physical QC.
               </p>
             </div>
             <Link
               href="/customer/request/new?serviceType=Machining"
               className="btn-primary text-xs font-bold px-4 py-2.5"
             >
-              Upload Your STEP / CAD File
+              Request a machining quote
             </Link>
           </div>
 

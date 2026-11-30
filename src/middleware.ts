@@ -14,7 +14,9 @@ export async function middleware(request: NextRequest) {
       : activeSession
         ? dashboardByRole[activeSession.role]
         : loginByRole[role ?? "customer"];
-    return NextResponse.redirect(new URL(redirectPath, request.url));
+    const destination = new URL(redirectPath, request.url);
+    if (!activeSession) destination.searchParams.set("next", pathname + request.nextUrl.search);
+    return NextResponse.redirect(destination);
   }
 
   return NextResponse.next();

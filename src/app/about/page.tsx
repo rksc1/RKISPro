@@ -26,43 +26,17 @@ const comparisonPillars = [
   },
   {
     problem: "Buyers take 100% of scrap and dimensional error risks with unrecoverable upfront wire transfers.",
-    solution: "Milestone Nodal Escrow: Payments locked securely and released in tranches only after quality checkpoint sign-offs.",
+    solution: "Back-to-back purchase orders with payment terms and inspection requirements agreed before work starts.",
     icon: ShieldCheck,
   },
   {
     problem: "Unverified mill materials and missing MTCs cause premature structural failure and GST ITC credit blockages.",
-    solution: "Primary mill steel traceability (Tata/SAIL/Jindal) with EN 10204 3.1 MTCs and automated CBIC GST tax invoices.",
+    solution: "Primary mill steel traceability (Tata/SAIL/Jindal) with EN 10204 3.1 MTCs and documented material and invoice records.",
     icon: FileCheck2,
   },
 ];
 
-const industrialClusters = [
-  {
-    name: "Pune Industrial Corridor",
-    hubs: "MIDC Bhosari, Chakan, Talwade & Pimpri",
-    specialty: "Heavy Structural Fabrication, Sheet Metal Laser, Press Bending & Automotive Tooling",
-  },
-  {
-    name: "Bengaluru Machine Hub",
-    hubs: "Peenya Industrial Area, Bommasandra & Whitefield",
-    specialty: "Precision 4-Axis CNC Machining, VMC Milling, Aerospace & Defence Enclosures",
-  },
-  {
-    name: "Gujarat Chemical & Industrial Zone",
-    hubs: "Sanand GIDC, Ankleshwar & Vatva",
-    specialty: "SS 304/316 Sanitary Tanks, Chemical Process Vessels & Orbital TIG Welded Piping",
-  },
-  {
-    name: "Central & Eastern Mining Belt",
-    hubs: "Urla Industrial Area (Raipur), Bhilai & Bilaspur",
-    specialty: "Heavy Mill Liners, Gantry Girders, Mining Skids & Emergency In-Situ Line Boring",
-  },
-  {
-    name: "Tamil Nadu Engineering Cluster",
-    hubs: "Ambattur, Sriperumbudur & Coimbatore",
-    specialty: "Precision Turned Shafts, Hydraulic Valve Manifolds & High-Volume Turned Parts",
-  },
-];
+const industrialClusters = [{name:"Bilaspur",hubs:"Sirgitti & Tifra",specialty:"Plant spares, structural fabrication and maintenance"}, {name:"Raipur",hubs:"Urla, Bhanpuri & Siltara",specialty:"Machining, sheet metal and commercial fabrication"}];
 
 export default function AboutPage() {
   return (
@@ -101,7 +75,7 @@ export default function AboutPage() {
             </h1>
 
             <p className="text-base sm:text-lg leading-relaxed text-slate-300">
-              RKISPro is India&apos;s managed B2B industrial procurement marketplace. We replace unvetted phone directories, blind advance transfers, and scrap disputes with audited factory matching, milestone escrow protection, and 100% material test certificate (MTC) verification.
+              RKISPro is India&apos;s managed B2B industrial procurement marketplace. We replace unvetted phone directories, blind advance transfers, and scrap disputes with audited factory matching, agreed payment milestones and three physical quality gates.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -231,7 +205,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 4-Gate Quality Commitment */}
+      {/* 3-Gate Quality Commitment */}
       <section className="page-shell py-16 sm:py-20">
         <div
           className="rounded-3xl p-8 sm:p-12 shadow-xl text-white"
@@ -248,7 +222,7 @@ export default function AboutPage() {
               Every Work Order is Supervised by an RKISPro Manufacturing Engineer
             </h2>
             <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-              When you post an industrial requirement, an RKISPro operations engineer reviews tolerances, clarifies raw material specifications, audits quotes, and confirms quality sign-offs before customer payments are released from escrow.
+              When you post an industrial requirement, an RKISPro operations engineer reviews tolerances, clarifies raw material specifications, audits quotes, and confirms quality sign-offs before the corresponding workshop payout is approved.
             </p>
           </div>
 

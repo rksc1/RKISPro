@@ -11,26 +11,7 @@ import {
   PhoneCall,
 } from "lucide-react";
 
-const operationsDesks = [
-  {
-    hub: "West Region Operations",
-    city: "Pune, Maharashtra",
-    address: "MIDC Bhosari Industrial Area, Sector 7",
-    focus: "Structural Fabrication, Sheet Metal & Automotive Machining",
-  },
-  {
-    hub: "South Region Operations",
-    city: "Bengaluru, Karnataka",
-    address: "Peenya Industrial Area, Phase II",
-    focus: "Precision 4-Axis CNC Machining, VMC & Aerospace Enclosures",
-  },
-  {
-    hub: "Central Region Operations",
-    city: "Raipur, Chhattisgarh",
-    address: "Urla Industrial Growth Centre",
-    focus: "Heavy Gantry Skids, Cement Mill Liners & In-Situ Line Boring",
-  },
-];
+const operationsDesks = [{hub:"Bilaspur service corridor",city:"Bilaspur, Chhattisgarh",address:"Sirgitti & Tifra",focus:"Fabrication, plant spares and maintenance"}, {hub:"Raipur service corridor",city:"Raipur, Chhattisgarh",address:"Urla, Bhanpuri & Siltara",focus:"Machining, sheet metal and structural fabrication"}];
 
 export default function ContactPage() {
   return (
@@ -188,7 +169,7 @@ export default function ContactPage() {
                   <option value="rfq">CAD Drawing / RFQ Bidding</option>
                   <option value="breakdown">Emergency Factory Breakdown Service (&lt; 4h)</option>
                   <option value="vendor_audit">Machine Shop Partner Application</option>
-                  <option value="billing">GST Tax Invoice / Milestone Escrow Query</option>
+                  <option value="billing">Invoice / Payment Query</option>
                 </select>
               </label>
 

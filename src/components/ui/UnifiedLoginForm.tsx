@@ -66,7 +66,11 @@ export function UnifiedLoginForm({
       }
 
       setToast({ type: "success", message: "Login successful. Redirecting..." });
-      window.location.href = payload?.redirectTo ?? "/";
+      const next = new URLSearchParams(window.location.search).get("next");
+      const target = next && URL.canParse(next, window.location.origin) ? new URL(next, window.location.origin) : null;
+      const roleRoot = String(payload?.redirectTo ?? "").split("/")[1];
+      window.location.href = target && target.origin === window.location.origin && target.pathname.startsWith("/" + roleRoot + "/")
+        ? target.pathname + target.search : payload?.redirectTo ?? "/";
     } finally {
       setLoading(false);
     }

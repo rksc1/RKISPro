@@ -45,7 +45,7 @@ const detailedServices: IndustrialService[] = [
     materials: ["Mild Steel (IS 2062)", "Stainless Steel (SS 304 / 202)", "Wrought Iron & Toughened Glass"],
     benchmark: "From ₹140–₹280/sq.ft",
     leadTime: "4–8 Days",
-    clusters: "Bilaspur, Raipur & Pune MIDC",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Fabrication",
   },
   {
@@ -59,7 +59,7 @@ const detailedServices: IndustrialService[] = [
     materials: ["Tata / Jindal Hollow Steel Tubes", "Color Coated Roofing Sheets", "Polycarbonate Sheets"],
     benchmark: "From ₹110–₹160/sq.ft",
     leadTime: "7–15 Days",
-    clusters: "Central CG Belt & Maharashtra Corridors",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Fabrication",
   },
   {
@@ -73,7 +73,7 @@ const detailedServices: IndustrialService[] = [
     materials: ["Heavy MS Channels & Angles", "Perforated & Chequered Sheets", "Nylon & PU Castor Wheels"],
     benchmark: "₹4,500–₹18,000/unit",
     leadTime: "5–10 Days",
-    clusters: "All Major Industrial Clusters",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Fabrication",
   },
   {
@@ -87,7 +87,7 @@ const detailedServices: IndustrialService[] = [
     materials: ["IS 2062 Mild Steel (SAIL / Tata)", "Galvanized Sections", "High-Tensile Plates"],
     benchmark: "From ₹92–₹115/kg",
     leadTime: "15–25 Days",
-    clusters: "MIDC Bhosari (Pune) & Urla (Raipur)",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Fabrication",
   },
   {
@@ -101,7 +101,7 @@ const detailedServices: IndustrialService[] = [
     materials: ["Aluminium 6061 / 7075", "Alloy Steel EN19 / EN24", "Delrin & Brass", "SS 304 / 316"],
     benchmark: "₹850–₹1,400/machining hr",
     leadTime: "10–14 Days",
-    clusters: "Peenya Industrial Area & Ambattur",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Machining",
   },
   {
@@ -110,12 +110,12 @@ const detailedServices: IndustrialService[] = [
     category: "Stainless Steel Fabrication",
     icon: Flame,
     highlight: "Argon TIG & Mirror Ra < 0.4µm",
-    description: "Sanitary grade storage tanks, chemical reactors, dimple cooling jackets, and piping manifolds for food, dairy, and pharmaceutical plants. 100% hydro-tested to 6.5 bar with passivation test certificates.",
+    description: "Sanitary grade storage tanks, chemical reactors, dimple cooling jackets, and piping manifolds for food, dairy, and pharmaceutical plants. Testing pressure, material grade and certificate requirements are agreed for each job.",
     machinery: ["Automated Orbital TIG Welding", "Plate Rolling Machines (up to 16mm)", "Electropolishing Bays"],
     materials: ["SS 304 / 304L", "SS 316 / 316L (Jindal Stainless)", "Titanium & Hastelloy on request"],
     benchmark: "Custom Drawing-Based",
     leadTime: "25–35 Days",
-    clusters: "Sanand GIDC & Ankleshwar",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Fabrication",
   },
   {
@@ -129,7 +129,7 @@ const detailedServices: IndustrialService[] = [
     materials: ["CRCA Steel", "Galvanized Iron (GI)", "Aluminium 5052", "Stainless Steel"],
     benchmark: "48h Dispatch on Standard Batches",
     leadTime: "3–7 Days",
-    clusters: "Chakan (Pune) & Manesar (NCR)",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Fabrication",
   },
   {
@@ -143,7 +143,7 @@ const detailedServices: IndustrialService[] = [
     materials: ["Carbon Steels EN8 / EN9", "Case Hardening Steels 20MnCr5", "Cast Iron GG25"],
     benchmark: "Standard Batch & Prototype Rates",
     leadTime: "12–18 Days",
-    clusters: "Ludhiana & Belgaum",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Machining",
   },
   {
@@ -157,7 +157,7 @@ const detailedServices: IndustrialService[] = [
     materials: ["Polyurethane Seals", "Hard Chrome Plated Rods", "Schneider / Siemens Switchgear"],
     benchmark: "Fixed Callout + Hourly Tech Rate",
     leadTime: "Immediate Dispatch (< 4h)",
-    clusters: "Pan-India Industrial Corridors",
+    clusters: "Bilaspur & Raipur",
     rfqCategory: "Repair",
   },
 ];
@@ -198,7 +198,7 @@ export default function ServicesPage() {
             </h1>
 
             <p className="text-base sm:text-lg leading-relaxed text-slate-300">
-              RKISPro matches your technical drawings with verified machine shops across Pune MIDC, Peenya, and Sanand GIDC. Every order is backed by primary mill test certificates (MTC), milestone escrow, and 4-gate quality inspection.
+              Send a PDF drawing, sketch, photo or CAD file. RKISPro structures the specification and matches workshops in Bilaspur and Raipur. Three physical QC gates cover material before cutting, welds before painting and dimensions before dispatch. Payment terms are agreed through back-to-back purchase orders.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -238,7 +238,7 @@ export default function ServicesPage() {
           </div>
           <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono font-medium text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
             <CheckCircle2 className="size-3.5" />
-            100% Factory Audited
+            Physical workshop audits
           </span>
         </div>
 
@@ -347,7 +347,7 @@ export default function ServicesPage() {
           <div>
             <div className="flex items-center gap-2 text-teal-400 text-xs font-black uppercase tracking-wider">
               <ShieldCheck className="size-4" />
-              <span>Milestone Escrow &amp; MTC Guarantee</span>
+              <span>Agreed payment terms &amp; material checks</span>
             </div>
             <h2 className="font-display mt-2 text-2xl font-black sm:text-3xl text-white">
               Need custom drawings quoted by 3–5 vetted factories?

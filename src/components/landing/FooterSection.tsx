@@ -5,9 +5,9 @@ import { Mail, MapPin, ArrowRight } from "lucide-react";
 const quickLinks = [
   { href: "/customer/vendors", label: "Audited Workshop Directory" },
   { href: "/customer/estimator", label: "Cost & Lead-Time Estimator" },
-  { href: "/cad-lab", label: "Interactive 3D CAD Lab" },
+  { href: "/cad-lab", label: "Sample 3D Viewer" },
   { href: "/services", label: "Capabilities & Processes" },
-  { href: "/about#how-it-works", label: "How Milestone Payments Work" },
+  { href: "/about#how-it-works", label: "Ordering & Payment Terms" },
   { href: "/contact", label: "Contact Operations Desk" },
 ];
 

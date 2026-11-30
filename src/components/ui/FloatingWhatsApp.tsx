@@ -3,7 +3,8 @@
 import { MessageSquareText } from "lucide-react";
 
 export function FloatingWhatsApp() {
-  const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999";
+  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/[^0-9]/g, "");
+  if (!/^[1-9][0-9]{7,14}$/.test(phone) || phone === "919999999999") return null;
 
   return (
     <aside
