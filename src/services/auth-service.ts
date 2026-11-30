@@ -97,7 +97,7 @@ export async function getProfileByEmail(email: string) {
 export async function syncProfile(input: {
   authUserId: string;
   email: string;
-  role: "customer" | "vendor";
+  role: "customer" | "vendor" | "admin";
   fullName: string;
   companyName?: string | null;
   phone?: string | null;
@@ -127,6 +127,44 @@ export async function syncProfile(input: {
 
   if (error) throw new Error(error.message);
   return data ? mapProfile(data) : null;
+}
+
+/**
+ * Links a Supabase Auth user to an existing, pre-approved admin record.
+ * Admin access is never provisioned from metadata alone; the email must
+ * already exist in public.admins and any existing link must match exactly.
+ */
+export async function ensureAdminProfile(authUserId: string, email: string, fullName: string) {
+  const supabase = getSupabase();
+  const normalizedEmail = email.toLowerCase();
+  const { data: admin, error } = await supabase
+    .from("admins")
+    .select("id,name,email,auth_user_id")
+    .eq("email", normalizedEmail)
+    .maybeSingle<{ id: string; name: string; email: string; auth_user_id: string | null }>();
+
+  if (error) throw new Error(`Admin lookup failed: ${error.message}`);
+  if (!admin || (admin.auth_user_id && admin.auth_user_id !== authUserId)) return null;
+
+  if (!admin.auth_user_id) {
+    const { data: linked, error: linkError } = await supabase
+      .from("admins")
+      .update({ auth_user_id: authUserId })
+      .eq("id", admin.id)
+      .is("auth_user_id", null)
+      .select("id")
+      .maybeSingle();
+    if (linkError || !linked) return null;
+  }
+
+  return syncProfile({
+    authUserId,
+    email: normalizedEmail,
+    role: "admin",
+    fullName: admin.name || fullName,
+    status: "active",
+    isApproved: true
+  });
 }
 
 export async function resolveRoleAccount(profile: AuthProfile) {
@@ -170,8 +208,14 @@ export async function resolveRoleAccount(profile: AuthProfile) {
   }
 
   if (profile.role !== "admin" || profile.status !== "active") return null;
-  const { data, error } = await supabase.from("admins").select("id,name,email")
-    .eq("auth_user_id", profile.id).eq("email", email).maybeSingle();
+  const { data: admin, error } = await supabase.from("admins").select("id,name,email,auth_user_id")
+    .eq("email", email).maybeSingle<{ id: string; name: string; email: string; auth_user_id: string | null }>();
   if (error) throw new Error(error.message);
-  return data ? { ...data, role: profile.role } : null;
+  if (!admin || (admin.auth_user_id && admin.auth_user_id !== profile.id)) return null;
+  if (!admin.auth_user_id) {
+    const { data: linked } = await supabase.from("admins").update({ auth_user_id: profile.id })
+      .eq("id", admin.id).is("auth_user_id", null).select("id").maybeSingle();
+    if (!linked) return null;
+  }
+  return { id: admin.id, name: admin.name, email: admin.email, role: profile.role } as const;
 }

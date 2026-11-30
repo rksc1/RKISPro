@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { setRoleCookie } from "@/lib/auth";
 import { getSupabaseAuthClient } from "@/lib/db";
 import { redirectPathByRole } from "@/lib/auth/redirect-by-role";
-import { getProfileById, isBlockedProfile, resolveRoleAccount, syncProfile } from "@/services/auth-service";
+import { ensureAdminProfile, getProfileById, isBlockedProfile, resolveRoleAccount, syncProfile } from "@/services/auth-service";
 
 function validRole(value: unknown): value is "customer" | "vendor" {
   return value === "customer" || value === "vendor";
@@ -44,6 +44,11 @@ export async function POST(request: NextRequest) {
 
     let profile = await getProfileById(data.user.id);
     const metadataRole = data.user.user_metadata?.role;
+
+    if (metadataRole === "admin" || !profile || profile.role === "customer") {
+      const adminProfile = await ensureAdminProfile(data.user.id, email, String(data.user.user_metadata?.full_name ?? email));
+      if (adminProfile) profile = adminProfile;
+    }
 
     if (!profile && validRole(metadataRole)) {
       profile = await syncProfile({
