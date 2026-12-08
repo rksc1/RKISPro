@@ -50,8 +50,8 @@ export default async function AdminQuotesPage({
       </Card>
       <div className="grid gap-4">
         {quotes.map((quote) => (
+          <div key={quote.id} id={`quote-${quote.id}`} className="scroll-mt-4">
           <QuoteCard
-            key={quote.id}
             quote={quote}
             footer={
               <div className="grid gap-3 border-t border-line pt-4">
@@ -81,6 +81,7 @@ export default async function AdminQuotesPage({
               </div>
             }
           />
+          </div>
         ))}
         {quotes.length === 0 ? (
           <Card>

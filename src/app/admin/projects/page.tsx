@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { Textarea } from "@/components/ui/Textarea";
 import { getAdminProjects } from "@/services/project-service";
+import { getProjectQueueIds } from "@/services/admin-service";
 import type { ProjectStatus } from "@/types/auth";
 
 export const dynamic = "force-dynamic";
@@ -18,17 +19,22 @@ function isProjectStatus(value?: string): value is ProjectStatus {
 export default async function AdminProjectsPage({
   searchParams
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; queue?: string }>;
 }) {
   await requireRole("admin");
   const filters = await searchParams;
   const status = isProjectStatus(filters.status) ? filters.status : "";
-  const projects = await getAdminProjects(status);
+  const queue = filters.queue === "qc" || filters.queue === "overdue" ? filters.queue : "";
+  const [allProjects, queueIds] = await Promise.all([
+    getAdminProjects(status),
+    queue ? getProjectQueueIds(queue) : null
+  ]);
+  const projects = queueIds ? allProjects.filter((project) => queueIds.has(project.id)) : allProjects;
 
   return (
     <AdminLayout title="Projects">
       <Card>
-        <form className="grid gap-4 md:grid-cols-[1fr_auto]" action="/admin/projects">
+        <form className="grid gap-4 md:grid-cols-[1fr_1fr_auto]" action="/admin/projects">
           <label className="grid gap-1.5 text-sm font-semibold text-ink" htmlFor="status">
             Status
             <select
@@ -43,6 +49,14 @@ export default async function AdminProjectsPage({
               <option value="on_hold">On hold</option>
               <option value="completed">Completed</option>
               <option value="cancelled">Cancelled</option>
+            </select>
+          </label>
+          <label className="grid gap-1.5 text-sm font-semibold text-ink">
+            Work queue
+            <select name="queue" defaultValue={queue} className="min-h-11 rounded-md border border-line bg-white px-3">
+              <option value="">All projects</option>
+              <option value="qc">QC evidence to review</option>
+              <option value="overdue">Overdue milestones</option>
             </select>
           </label>
           <div className="flex items-end">

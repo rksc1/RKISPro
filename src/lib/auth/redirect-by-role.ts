@@ -1,7 +1,7 @@
 import type { Role } from "@/types/auth";
 
 export const roleDashboardPath: Record<Role, string> = {
-  admin: "/admin/dashboard",
+  admin: "/admin/staff",
   customer: "/customer/dashboard",
   vendor: "/vendor/dashboard"
 };

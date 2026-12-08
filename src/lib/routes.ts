@@ -3,7 +3,7 @@ import type { Role } from "@/types/auth";
 export const dashboardByRole: Record<Role, string> = {
   customer: "/customer/dashboard",
   vendor: "/vendor/dashboard",
-  admin: "/admin/dashboard"
+  admin: "/admin/staff"
 };
 
 export const loginByRole: Record<Role, string> = {

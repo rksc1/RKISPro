@@ -320,6 +320,20 @@ export type Database = {
           }
         ];
       };
+      admin_queue_assignment_history: {
+        Row: {
+          id: number;
+          queue_type: string;
+          item_id: string;
+          previous_owner: string | null;
+          new_owner: string | null;
+          changed_by: string;
+          changed_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       marketplace_requests: {
         Row: {
           id: string;
@@ -1038,6 +1052,41 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      finance_workspace_queue: { Args: { actor: string; queue: string; page_offset: number }; Returns: Json };
+      finance_workspace_detail: { Args: { actor: string; target: string; ledger_offset: number }; Returns: Json };
+      finance_workspace_roster: { Args: { actor: string }; Returns: Json };
+      finance_workspace_change: { Args: { actor: string; target: string; action: string; related: string | null; amount: number | null; ref: string; note: string }; Returns: boolean };
+      finance_feedback_for_operations: { Args: { actor: string; target: string }; Returns: Json };
+      quality_queue: { Args: { actor: string; item_kind: string; queue: string; page_offset: number }; Returns: Json };
+      quality_detail: { Args: { actor: string; item_kind: string; target: string }; Returns: Json };
+      quality_roster: { Args: { actor: string }; Returns: Json };
+      quality_change: { Args: { actor: string; item_kind: string; target: string; action: string; value: string | null; note: string }; Returns: boolean };
+      quality_can_read_file: { Args: { actor: string; file_ref: string }; Returns: boolean };
+      quality_feedback_for_operations: { Args: { actor: string; target: string }; Returns: Json };
+      operations_queue: { Args: { actor: string; item_kind: string; queue: string; page_offset: number }; Returns: Json };
+      operations_detail: { Args: { actor: string; item_kind: string; target: string }; Returns: Json };
+      operations_roster: { Args: { actor: string }; Returns: Json };
+      operations_change: { Args: { actor: string; item_kind: string; target: string; action: string; value: string | null; schedule: string | null; note: string }; Returns: boolean };
+      operations_can_read_file: { Args: { actor: string; file_ref: string }; Returns: boolean };
+      sourcing_queue: { Args: { actor: string; queue: string; page_offset: number }; Returns: Json };
+      sourcing_detail: { Args: { actor: string; target: string; workshop_search: string }; Returns: Json };
+      sourcing_roster: { Args: { actor: string }; Returns: Json };
+      sourcing_assign: { Args: { actor: string; target: string; owner: string | null }; Returns: boolean };
+      sourcing_invite: { Args: { actor: string; target: string; workshops: string[] }; Returns: number };
+      sourcing_can_read_file: { Args: { actor: string; file_ref: string }; Returns: boolean };
+      sourcing_workshops: { Args: { actor: string; page_offset: number }; Returns: Json };
+      sourcing_audit_update: { Args: { actor: string; target: string; action: string; owner: string | null; note: string }; Returns: boolean };
+      staff_access: { Args: { member: string }; Returns: Json };
+      staff_roster: { Args: { actor: string }; Returns: Json };
+      set_staff_department: { Args: { actor: string; member: string; team: string; permission: string | null }; Returns: boolean };
+      commercial_rfqs: { Args: { actor: string; queue: string; target: string | null; page_offset: number }; Returns: Json };
+      commercial_rfq_change: { Args: { actor: string; target: string; action: string; value: string | null; note: string }; Returns: boolean };
+      commercial_can_read_file: { Args: { actor: string; file_ref: string }; Returns: boolean };
+      commercial_staff: { Args: { actor: string }; Returns: Json };
+      set_admin_queue_owner: {
+        Args: { kind: string; target: string; owner: string | null; actor: string };
+        Returns: boolean;
+      };
       is_qc_identity: { Args: {pid:string}; Returns: boolean };
       qc_setup: { Args: {kind:string; target:string; actor:string; details:Json}; Returns: undefined };
       qc_register: { Args:{pid:string}; Returns:{gate:number;passed:boolean;evidence:string;release_id:string;payout_limit:number}[] };

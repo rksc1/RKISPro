@@ -45,30 +45,24 @@ export function AuthFormCard({
       const response = await fetch(action, {
         method: "POST",
         body: JSON.stringify(formProps),
-        headers: { "Content-Type": "application/json" },
-        redirect: "manual"
+        headers: { "Content-Type": "application/json" }
       });
 
-      if (response.type === "opaqueredirect" || response.status === 0) {
-        window.location.href = action.includes("register") ? switchHref : "/";
-        return;
-      }
-
-      const location = response.headers.get("location");
-      if (response.status >= 300 && response.status < 400 && location) {
-        setToast({ type: "success", message: "Success. Redirecting..." });
-        window.location.href = location;
+      if (response.redirected && response.ok) {
+        window.location.assign(response.url);
         return;
       }
 
       if (response.ok) {
         setToast({ type: "success", message: "Success. Redirecting..." });
-        window.location.href = location ?? "/";
+        window.location.href = switchHref;
         return;
       }
 
       const payload = await response.json().catch(() => null);
       setToast({ type: "error", message: payload?.error ?? "Something went wrong. Please try again." });
+    } catch {
+      setToast({ type: "error", message: "Could not reach RKISPro. Please try again." });
     } finally {
       setLoading(false);
     }

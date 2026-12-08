@@ -21,6 +21,13 @@ async function countVendors(status?: VendorStatus) {
   return count ?? 0;
 }
 
+async function countPendingVerification() {
+  const { count, error } = await getSupabase().from("vendors")
+    .select("id", { count: "exact", head: true }).eq("verification_status", "pending");
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 async function countMarketplaceRequests(status: MarketplaceRequestStatus) {
   const supabase = getSupabase();
   const { count, error } = await supabase
@@ -56,28 +63,19 @@ async function countPayments(status: PaymentStatus) {
   return count ?? 0;
 }
 
-async function countOverdueMilestones() {
+export async function getProjectQueueIds(queue: "overdue" | "qc") {
   const supabase = getSupabase();
-  const { data, error } = await supabase
-    .from("project_milestones")
-    .select("project_id, projects!inner(status)")
-    .is("completed_at", null)
-    .lt("due_date", new Date().toISOString())
-    .eq("projects.status", "in_progress");
-
-  if (error) throw new Error(error.message);
-  return new Set(data.map((m: { project_id: string }) => m.project_id)).size;
-}
-
-async function countMilestones(status: "in_review") {
-  const supabase = getSupabase();
-  const { count, error } = await supabase
-    .from("project_milestones")
-    .select("id", { count: "exact", head: true })
-    .eq("status", status);
-
-  if (error) throw new Error(error.message);
-  return count ?? 0;
+  const ids = new Set<string>();
+  const now = new Date().toISOString();
+  for (let start = 0; ; start += 500) {
+    const query = supabase.from("project_milestones").select("project_id, projects!inner(status)")
+      .order("id").range(start, start + 499);
+    const { data, error } = await (queue === "qc" ? query.eq("status", "in_review") :
+      query.is("completed_at", null).lt("due_date", now).eq("projects.status", "in_progress"));
+    if (error) throw new Error(error.message);
+    for (const item of data ?? []) ids.add(item.project_id);
+    if (!data || data.length < 500) return ids;
+  }
 }
 
 async function countPendingQuickBookings() {
@@ -96,7 +94,7 @@ export async function getAdminDashboardStats() {
     totalCustomers,
     totalVendors,
     auditedVendors,
-    pendingVendorApprovals,
+    vendorVerificationQueue,
     rfqIntakeQueue,
     vendorMatchingQueue,
     quoteReviewQueue,
@@ -108,25 +106,24 @@ export async function getAdminDashboardStats() {
     countCustomers(),
     countVendors(),
     countVendors("Approved"),
-    countVendors("Pending"),
+    countPendingVerification(),
     countMarketplaceRequests("Pending"),
     countMarketplaceRequests("Approved"),
     countVendorQuotes("pending"),
-    countOverdueMilestones(),
+    getProjectQueueIds("overdue").then((ids) => ids.size),
     countPayments("pending"),
     countPendingQuickBookings(),
-    countMilestones("in_review")
+    getProjectQueueIds("qc").then((ids) => ids.size)
   ]);
 
   return {
     totalCustomers,
     totalVendors,
     auditedVendors,
-    pendingVendorApprovals,
     rfqIntakeQueue,
     vendorMatchingQueue,
     quoteReviewQueue,
-    vendorVerificationQueue: pendingVendorApprovals,
+    vendorVerificationQueue,
     projectRiskQueue,
     paymentQueue,
     quickBookingQueue,

@@ -8,6 +8,7 @@
 .home h1 { font-size: clamp(3.2rem,6.3vw,6.1rem); line-height: .99; max-width: 11ch; }
 .intro { max-width: 49ch; margin: 1.55rem 0; line-height: 1.65; color: #42514b; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.4rem; }
+.signInNote { margin-top: .75rem; font-size: .85rem; color: #455d52; }
 .actions a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 600; font-size: .9rem; }
 .primary { background: #204e40; color: white; padding: .8rem 1.1rem; }
 .primary:hover { background: #14382d; }
@@ -66,7 +67,8 @@
 .trust span { color: #4a5951; font-size: .82rem; line-height: 1.5; }
 @media(max-width:760px) {
   .visual { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .photo img { height: 280px; }
+  .photo img { height: auto; aspect-ratio: 4/3; object-position: center; }
   .visual .sheet { width: 100%; }
+  .visual .sheet figcaption, .visual .sheet figcaption span { font-size: .8rem; }
   .trust { grid-template-columns: 1fr; }
 }

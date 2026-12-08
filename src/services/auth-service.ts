@@ -145,6 +145,9 @@ export async function ensureAdminProfile(authUserId: string, email: string, full
 
   if (error) throw new Error(`Admin lookup failed: ${error.message}`);
   if (!admin || (admin.auth_user_id && admin.auth_user_id !== authUserId)) return null;
+  const existingProfile = await getProfileById(authUserId);
+  if (existingProfile && (isBlockedProfile(existingProfile) ||
+      (existingProfile.role === "admin" && existingProfile.status !== "active"))) return null;
 
   if (!admin.auth_user_id) {
     const { data: linked, error: linkError } = await supabase

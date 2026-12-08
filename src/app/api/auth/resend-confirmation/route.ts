@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseAuthClient } from "@/lib/db";
+import { enquiryLink, enquiryReturn } from "@/lib/auth/enquiry-return";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
@@ -9,12 +10,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Email is required" }, { status: 400 });
   }
 
-  const origin = request.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
   const { error } = await getSupabaseAuthClient().auth.resend({
     type: "signup",
     email,
     options: {
-      emailRedirectTo: `${origin}/auth/callback`
+      emailRedirectTo: new URL(enquiryLink("/auth/callback", enquiryReturn(body.next)), origin).toString()
     }
   });
 

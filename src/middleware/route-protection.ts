@@ -25,7 +25,13 @@ const protectedPrefixes = [
   "/admin/vendors",
   "/admin/requests",
   "/admin/quotes",
-  "/admin/projects"
+  "/admin/projects",
+  "/admin/work",
+  "/admin/staff",
+  "/admin/commercial",
+  "/admin/sourcing",
+  "/admin/operations",
+  "/admin/quality"
 ];
 
 export async function getRouteSession(request: NextRequest) {

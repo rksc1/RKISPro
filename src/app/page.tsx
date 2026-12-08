@@ -28,6 +28,7 @@ export default function HomePage() {
                 <Link className={styles.primary} href="/customer/request/new">Request a quote <ArrowRight size={18} /></Link>
                 <Link href="/vendor/register">Register a workshop <ArrowUpRight size={16} /></Link>
               </div>
+              <p className={styles.signInNote}>Sign in or create a buyer account to submit an enquiry.</p>
             </div>
             <div className={styles.visual}><figure className={styles.photo}><Image src="/images/workshop-lathe.jpg" width={1400} height={946} priority alt="Manual lathe, metal stock and machining swarf in a workshop" /></figure><figure className={styles.sheet} aria-label="Illustrative workshop drawing of a rectangular mounting plate with four fixing holes">
               <div className={styles.plot} aria-hidden="true">

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { LogOut } from "lucide-react";
 
@@ -15,6 +18,10 @@ export function Sidebar({
   title: string;
   links: SidebarLink[];
 }) {
+  const pathname = usePathname();
+  const active = links.filter(({ href }) => pathname === href || pathname.startsWith(href + "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const current = (href: string) => active === href ? (pathname === href ? "page" : "location") : undefined;
   return (
     <aside className="border-r border-edge bg-surface lg:min-h-screen lg:w-64">
       {/* Desktop permanent sidebar */}
@@ -33,7 +40,8 @@ export function Sidebar({
             <Link
               key={link.href}
               href={link.href}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-all duration-150 hover:bg-slate-100 hover:text-brand-dark"
+              aria-current={current(link.href)}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-dark aria-[current]:bg-teal-50 aria-[current]:font-semibold aria-[current]:text-brand-dark"
             >
               {link.icon && <span className="size-4 text-slate-400">{link.icon}</span>}
               {link.label}
@@ -75,7 +83,8 @@ export function Sidebar({
             <Link
               key={link.href}
               href={link.href}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-white hover:text-brand-dark"
+              aria-current={current(link.href)}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-white hover:text-brand-dark aria-[current]:bg-teal-50 aria-[current]:font-semibold aria-[current]:text-brand-dark"
             >
               {link.icon && <span className="size-4 text-slate-400">{link.icon}</span>}
               {link.label}

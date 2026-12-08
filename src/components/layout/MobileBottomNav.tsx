@@ -50,13 +50,15 @@ export function MobileBottomNav({ role }: { role: Role }) {
       <div className="mx-auto flex max-w-md items-center justify-around">
         {items.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href || (item.href !== "/customer/dashboard" && item.href !== "/vendor/dashboard" && pathname.startsWith(item.href));
+          const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+          const current = isActive ? (pathname === item.href ? "page" : "location") : undefined;
 
           if (item.highlight) {
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={current}
                 className="group relative -mt-4 flex flex-col items-center"
               >
                 <div className="flex size-11 items-center justify-center rounded-full bg-teal-600 text-white shadow-md shadow-teal-600/30 transition-transform active:scale-95 group-hover:bg-teal-700">
@@ -73,6 +75,7 @@ export function MobileBottomNav({ role }: { role: Role }) {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={current}
               className={`flex flex-col items-center justify-center px-2 py-1 transition-colors ${
                 isActive ? "text-teal-600 font-bold" : "text-slate-500 hover:text-slate-900"
               }`}

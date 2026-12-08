@@ -49,7 +49,22 @@ export default async function AdminVendorsPage({
           </div>
         </form>
       </Card>
-      <Card>
+      <div className="grid gap-3 lg:hidden">
+        {vendors.map((vendor) => (
+          <Card key={vendor.id}>
+            <div className="grid gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="break-words font-semibold">{vendor.companyName}</h2>
+                <StatusBadge status={vendor.status} />
+              </div>
+              <p className="break-words text-sm text-muted">{vendor.city ?? vendor.location} · Verification: {vendor.verificationStatus}</p>
+              <Button href={`/admin/vendors/${vendor.id}`} variant="secondary">Review workshop</Button>
+            </div>
+          </Card>
+        ))}
+        {vendors.length === 0 && <Card><p className="text-sm text-muted">No vendors found.</p></Card>}
+      </div>
+      <Card className="hidden lg:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] border-collapse text-left text-sm">
             <thead>

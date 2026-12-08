@@ -11,6 +11,7 @@ import {
   verifySession
 } from "@/lib/session";
 import type { Role, SessionPayload } from "@/types/auth";
+import type { StaffAccess } from "@/lib/auth/staff-access";
 
 const cookieOptions = {
   httpOnly: true,
@@ -59,7 +60,7 @@ export async function getVendorFromCookie() {
   return activeMember(session, "vendor");
 }
 
-export const getAdminFromCookie = cache(async () => {
+export const getStaffFromCookie = cache(async () => {
   const cookieStore = await cookies();
   const session = await verifySession(cookieStore.get(ADMIN_COOKIE)?.value);
   if (session?.role !== "admin" || !session.profileId || !session.emailConfirmedAt) return null;
@@ -67,7 +68,16 @@ export const getAdminFromCookie = cache(async () => {
     getProfileById(session.profileId),
     getSupabase().from("admins").select("id").eq("id", session.id).eq("auth_user_id", session.profileId).maybeSingle()
   ]);
-  return binding.data && profile?.role === "admin" && profile.status === "active" ? session : null;
+  if (!binding.data || profile?.role !== "admin" || profile.status !== "active") return null;
+  const { data, error } = await getSupabase().rpc("staff_access", { member: session.id });
+  if (error) throw new Error("Unable to verify staff workspace access");
+  if (!data) return null;
+  return { session, access: data as unknown as StaffAccess };
+});
+
+export const getAdminFromCookie = cache(async () => {
+  const staff = await getStaffFromCookie();
+  return staff?.access.master ? staff.session : null;
 });
 
 export async function getCurrentSessionFromCookie() {

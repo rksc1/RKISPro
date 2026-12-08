@@ -6,15 +6,18 @@ import { motion } from "framer-motion";
 import { Loader2, MailCheck } from "lucide-react";
 import { AuthField } from "@/components/ui/AuthField";
 import { Logo } from "@/components/ui/Logo";
+import { enquiryLink } from "@/lib/auth/enquiry-return";
 
 export function EmailConfirmationNotice({
   email = "",
   role,
-  compact = false
+  compact = false,
+  enquiryNext = null
 }: {
   email?: string;
   role?: string;
   compact?: boolean;
+  enquiryNext?: string | null;
 }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -29,7 +32,8 @@ export function EmailConfirmationNotice({
     try {
       const response = await fetch("/api/auth/resend-confirmation", {
         method: "POST",
-        body: new FormData(event.currentTarget)
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: new FormData(event.currentTarget).get("email"), next: enquiryNext })
       });
       const payload = await response.json().catch(() => null);
 
@@ -39,6 +43,8 @@ export function EmailConfirmationNotice({
       }
 
       setMessage(payload?.message ?? "Confirmation email sent again.");
+    } catch {
+      setError("Could not resend confirmation email. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -84,7 +90,7 @@ export function EmailConfirmationNotice({
       {message ? <p className="mt-4 text-sm font-semibold text-teal-200">{message}</p> : null}
       {error ? <p className="mt-4 text-sm font-semibold text-red-200">{error}</p> : null}
 
-      <Link className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-500 px-5 text-sm font-black text-white hover:bg-teal-400" href="/auth?mode=login">
+      <Link className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-500 px-5 text-sm font-black text-white hover:bg-teal-400" href={enquiryLink("/auth?mode=login", enquiryNext)}>
         Go to Login
       </Link>
     </motion.div>

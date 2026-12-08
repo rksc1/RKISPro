@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2, LogIn, ShieldCheck } from "lucide-react";
 import { AuthField } from "@/components/ui/AuthField";
 import { Logo } from "@/components/ui/Logo";
+import { enquiryLink } from "@/lib/auth/enquiry-return";
 
 function friendlyLoginError(message?: string) {
   const normalizedMessage = String(message ?? "").toLowerCase();
@@ -31,10 +32,12 @@ function friendlyLoginError(message?: string) {
 
 export function UnifiedLoginForm({
   initialMessage,
-  initialEmail = ""
+  initialEmail = "",
+  enquiryNext = null
 }: {
   initialMessage?: string;
   initialEmail?: string;
+  enquiryNext?: string | null;
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -141,7 +144,7 @@ export function UnifiedLoginForm({
             const response = await fetch("/api/auth/resend-confirmation", { 
               method: "POST", 
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email }) 
+              body: JSON.stringify({ email, next: enquiryNext })
             });
             const payload = await response.json().catch(() => null);
             setToast(response.ok
@@ -166,7 +169,7 @@ export function UnifiedLoginForm({
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-300">
         <Link className="font-semibold text-teal-300 hover:text-teal-200" href="/auth/forgot-password">Forgot password?</Link>
         <p>
-          New to RKISPro? <Link className="font-bold text-teal-300 hover:text-teal-200" href="/auth">Create account</Link>
+          New to RKISPro? <Link className="font-bold text-teal-300 hover:text-teal-200" href={enquiryNext ? enquiryLink("/customer/register", enquiryNext) : "/auth"}>Create account</Link>
         </p>
       </div>
       <div className="mt-4 rounded-2xl border border-white/10 bg-slate-950/35 p-4 text-sm leading-6 text-slate-300">

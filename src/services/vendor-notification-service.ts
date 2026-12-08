@@ -51,7 +51,7 @@ export async function distributeRequestToVendors(requestId: string, vendorIds: s
         request_id: requestId,
         status: "Sent" as const
       })),
-      { onConflict: "vendor_id,request_id" }
+      { onConflict: "vendor_id,request_id", ignoreDuplicates: true }
     )
     .select("*")
     .returns<VendorNotificationRow[]>();

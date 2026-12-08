@@ -10,6 +10,7 @@ export async function PortalShell({
   role,
   userId,
   links,
+  showNotifications = true,
   children,
 }: {
   title: string;
@@ -17,6 +18,7 @@ export async function PortalShell({
   role: Role;
   userId: string;
   links: SidebarLink[];
+  showNotifications?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -37,7 +39,7 @@ export async function PortalShell({
                 RKISPro Dashboard
               </p>
             </div>
-            <NotificationBell role={role} userId={userId} />
+            {showNotifications && <NotificationBell role={role} userId={userId} />}
           </div>
 
           {children}

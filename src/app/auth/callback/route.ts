@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { setRoleCookie } from "@/lib/auth";
 import { getSupabaseAuthClient } from "@/lib/db";
 import { redirectPathByRole } from "@/lib/auth/redirect-by-role";
+import { enquiryLink, enquiryReturn } from "@/lib/auth/enquiry-return";
 import { ensureAdminProfile, getProfileById, isBlockedProfile, resolveRoleAccount, syncProfile } from "@/services/auth-service";
 
 function validRole(value: unknown): value is "customer" | "vendor" {
@@ -14,7 +15,8 @@ function confirmedAt(user: { email_confirmed_at?: string | null; confirmed_at?: 
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const redirectUrl = new URL("/auth?mode=login", request.url);
+  const next = enquiryReturn(request.nextUrl.searchParams.get("next"));
+  const redirectUrl = new URL(enquiryLink("/auth?mode=login", next), request.url);
 
   if (!code) {
     redirectUrl.searchParams.set("message", "confirm-email");
@@ -76,5 +78,7 @@ export async function GET(request: NextRequest) {
     emailConfirmedAt
   });
 
-  return NextResponse.redirect(new URL(redirectPathByRole(profile.role), request.url));
+  return NextResponse.redirect(new URL(
+    (profile.role === "customer" && next) || redirectPathByRole(profile.role), request.url
+  ));
 }

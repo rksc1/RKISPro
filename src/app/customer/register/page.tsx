@@ -1,8 +1,10 @@
 import { AuthBackground } from "@/components/ui/AuthBackground";
 import { AuthField } from "@/components/ui/AuthField";
 import { AuthFormCard } from "@/components/ui/AuthFormCard";
+import { enquiryLink, enquiryReturn } from "@/lib/auth/enquiry-return";
 
-export default function CustomerRegisterPage() {
+export default async function CustomerRegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = enquiryReturn((await searchParams).next);
   return (
     <AuthBackground>
       <AuthFormCard
@@ -10,11 +12,12 @@ export default function CustomerRegisterPage() {
         roleHref="/auth"
         submitLabel="Create Customer Account"
         subtitle="Post RFQs, compare verified quotations, and manage industrial projects."
-        switchHref="/auth?mode=login"
+        switchHref={enquiryLink("/auth?mode=login", next)}
         switchLabel="Login"
         switchText="Already registered?"
         title="Customer registration"
       >
+        {next && <input type="hidden" name="next" value={next} />}
         <AuthField autoComplete="name" label="Full name" name="name" required />
         <AuthField label="Company name (optional)" name="companyName" />
         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,11 +1,12 @@
 import { requireRole } from "@/lib/auth/require-role";
+import Link from "next/link";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getMarketplaceRequests } from "@/services/marketplace-request-service";
-import { getAdminDirectory } from "@/services/admin-assignment-service";
+import { getAdminDirectory, getQueueOwners } from "@/services/admin-assignment-service";
 import type { MarketplaceRequestStatus } from "@/types/auth";
 
 export const dynamic = "force-dynamic";
@@ -17,21 +18,29 @@ function isRequestStatus(value?: string): value is MarketplaceRequestStatus {
 export default async function AdminRequestsPage({
   searchParams
 }: {
-  searchParams: Promise<{ status?: string; location?: string; serviceType?: string }>;
+  searchParams: Promise<{ status?: string; location?: string; serviceType?: string; ownership?: string; assignmentResult?: string }>;
 }) {
   await requireRole("admin");
   const filters = await searchParams;
   const status = isRequestStatus(filters.status) ? filters.status : "";
-  const [requests, admins] = await Promise.all([getMarketplaceRequests({
+  const requests = await getMarketplaceRequests({
     status,
     location: filters.location,
     serviceType: filters.serviceType
-  }), getAdminDirectory()]);
+  });
+  const assignment = await Promise.all([getAdminDirectory(), getQueueOwners("rfq", requests.map((request) => request.id))])
+    .then(([admins, owners]) => ({ admins, owners })).catch(() => null);
+  const visibleRequests = filters.ownership === "unassigned" && assignment
+    ? requests.filter((request) => request.status !== "Rejected" && !assignment.owners.has(request.id))
+    : requests;
 
   return (
     <AdminLayout title="RFQ review">
+      {filters.assignmentResult === "saved" && <p role="status" className="ui-panel p-4 text-sm text-brand-dark">Ownership saved.</p>}
+      {filters.assignmentResult === "invalid" && <p role="alert" className="ui-panel p-4 text-sm text-red-800">Choose an active team member and an existing RFQ.</p>}
+      {(!assignment || filters.assignmentResult === "unavailable") && <p role="alert" className="ui-panel p-4 text-sm text-red-800">Ownership is temporarily unavailable. You can still review RFQs.</p>}
       <Card>
-        <form className="grid gap-4 md:grid-cols-4" action="/admin/requests">
+        <form className="grid gap-4 md:grid-cols-5" action="/admin/requests">
           <label className="grid gap-1.5 text-sm font-semibold text-ink" htmlFor="status">
             Status
             <select
@@ -49,6 +58,13 @@ export default async function AdminRequestsPage({
           </label>
           <Input label="Location" name="location" defaultValue={filters.location ?? ""} />
           <Input label="Service type" name="serviceType" defaultValue={filters.serviceType ?? ""} />
+          <label className="grid gap-1.5 text-sm font-semibold">
+            Ownership
+            <select name="ownership" defaultValue={filters.ownership ?? ""} className="min-h-11 rounded-md border border-line bg-white px-3">
+              <option value="">All owners</option>
+              <option value="unassigned">Unassigned</option>
+            </select>
+          </label>
           <div className="flex items-end">
             <Button type="submit" className="w-full">Filter</Button>
           </div>
@@ -56,7 +72,9 @@ export default async function AdminRequestsPage({
       </Card>
 
       <div className="grid gap-4">
-        {requests.map((request) => {
+        {visibleRequests.map((request) => {
+          const ownerId = assignment?.owners.get(request.id);
+          const owner = assignment?.admins.find((admin) => admin.id === ownerId);
           const now = new Date();
           const created = new Date(request.createdAt);
           const diffHours = (now.getTime() - created.getTime()) / (1000 * 60 * 60);
@@ -79,7 +97,7 @@ export default async function AdminRequestsPage({
 
           return (
             <Card key={request.id} className={slaBorderClass}>
-              <div className="grid gap-4">
+              <div id={`rfq-${request.id}`} className="grid scroll-mt-4 gap-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-3">
@@ -134,23 +152,24 @@ export default async function AdminRequestsPage({
                     Ready for vendor distribution.
                   </span>
                 ) : null}
-                <form action="/api/admin/assignments" method="post" className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+              </div>
+              {assignment && <form action="/api/admin/assignments" method="post" className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
                   <input type="hidden" name="queueType" value="rfq" />
                   <input type="hidden" name="itemId" value={request.id} />
-                  <input type="hidden" name="returnTo" value="/admin/requests" />
-                  <label className="sr-only" htmlFor={`assignee-${request.id}`}>Assign RFQ to team member</label>
-                  <select id={`assignee-${request.id}`} name="assignedTo" className="min-h-10 rounded-md border border-line bg-white px-3 text-xs font-semibold text-slate-700" defaultValue="" required>
-                    <option value="" disabled>Assign owner…</option>
-                    {admins.map((admin) => <option key={admin.id} value={admin.id}>{admin.name} · {admin.email}</option>)}
+                  {(["status", "location", "serviceType", "ownership"] as const).map((key) => filters[key] && <input key={key} type="hidden" name={key} value={filters[key]} />)}
+                  <label className="basis-full text-sm font-semibold" htmlFor={`assignee-${request.id}`}>Owner · {owner?.name ?? (ownerId ? "Inactive team member" : "Unassigned")}</label>
+                  <select id={`assignee-${request.id}`} name="assignedTo" className="min-h-11 max-w-full rounded-md border border-line bg-white px-3 text-sm" defaultValue={owner?.id ?? "unassigned"}>
+                    <option value="unassigned">Unassigned</option>
+                    {assignment.admins.map((admin) => <option key={admin.id} value={admin.id}>{admin.name} · {admin.email}</option>)}
                   </select>
-                  <Button type="submit" variant="secondary" size="sm">Assign RFQ</Button>
-                </form>
-              </div>
+                  <Button type="submit" variant="secondary">Save owner</Button>
+                  <Link className="px-2 text-sm text-brand-dark underline" href={`/admin/work/history?queue=rfq&item=${request.id}`}>History</Link>
+                </form>}
             </div>
           </Card>
         )})}
 
-        {requests.length === 0 ? (
+        {visibleRequests.length === 0 ? (
           <Card>
             <p className="text-sm text-muted">No RFQs match the selected filters.</p>
           </Card>

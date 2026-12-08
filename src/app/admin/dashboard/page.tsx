@@ -1,8 +1,7 @@
 import { requireRole } from "@/lib/auth/require-role";
-import { getAdminQueueAssignments } from "@/services/admin-assignment-service";
+import { getAssignedRfqs } from "@/services/admin-assignment-service";
 import Link from "next/link";
 import { AdminLayout } from "@/components/layout/AdminLayout";
-import { Card } from "@/components/ui/Card";
 import { getAdminDashboardStats } from "@/services/admin-service";
 import {
   FileText,
@@ -13,7 +12,6 @@ import {
   Clock,
   ArrowRight,
   ShieldCheck,
-  ChevronRight,
   Wrench,
   Layers,
 } from "lucide-react";
@@ -24,18 +22,8 @@ export default async function AdminDashboardPage() {
   const session = await requireRole("admin");
   const [stats, myAssignments] = await Promise.all([
     getAdminDashboardStats(),
-    getAdminQueueAssignments(session.id).catch(() => [])
+    getAssignedRfqs(session.id).catch(() => null)
   ]);
-  const refreshedAt = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-
-  const pipelineStages = [
-    { id: "intake", name: "1. Intake Review", count: stats.rfqIntakeQueue, href: "/admin/requests?status=Pending" },
-    { id: "matching", name: "2. Shop Matching", count: stats.vendorMatchingQueue, href: "/admin/requests?status=Approved" },
-    { id: "quotes", name: "3. Quote Audit", count: stats.quoteReviewQueue, href: "/admin/quotes" },
-    { id: "projects", name: "4. Execution & QC", count: stats.projectRiskQueue + stats.qcReviewQueue, href: "/admin/projects?status=in_progress" },
-    { id: "finance", name: "5. Payment Controls", count: stats.paymentQueue, href: "/admin/finance" },
-  ];
-
   const queueCards = [
     {
       label: "RFQ Intake Queue",
@@ -50,7 +38,7 @@ export default async function AdminDashboardPage() {
       label: "Emergency Breakdown Visits",
       value: stats.quickBookingQueue,
       note: "Review site context and assign availability",
-      href: "/admin/quick-bookings",
+      href: "/admin/quick-bookings?status=pending",
       urgent: stats.quickBookingQueue > 0,
       icon: Wrench,
       color: "amber",
@@ -68,7 +56,7 @@ export default async function AdminDashboardPage() {
       label: "Workshop Quote Review",
       value: stats.quoteReviewQueue,
       note: "Normalize BOM & margin before client view",
-      href: "/admin/quotes",
+      href: "/admin/quotes?status=pending",
       urgent: stats.quoteReviewQueue > 0,
       icon: Clock,
       color: "indigo",
@@ -86,25 +74,25 @@ export default async function AdminDashboardPage() {
       label: "Project Risk & Overdue QC",
       value: stats.projectRiskQueue,
       note: "Milestone delays & inspection blockers",
-      href: "/admin/projects?status=in_progress",
+      href: "/admin/projects?queue=overdue",
       urgent: stats.projectRiskQueue > 0,
       icon: AlertTriangle,
       color: "rose",
     },
     {
-      label: "QC Reviews Awaiting Sign-off",
+      label: "Projects Awaiting QC Review",
       value: stats.qcReviewQueue,
       note: "Review milestone evidence and record the gate decision",
-      href: "/admin/projects?status=in_progress",
+      href: "/admin/projects?queue=qc",
       urgent: stats.qcReviewQueue > 0,
       icon: ShieldCheck,
       color: "teal",
     },
     {
-      label: "Milestone Payment Releases",
+      label: "Pending Transactions",
       value: stats.paymentQueue,
-      note: "Pending releases after QC and finance review",
-      href: "/admin/finance",
+      note: "Review pending entries in the finance ledger",
+      href: "/admin/finance?status=pending",
       urgent: stats.paymentQueue > 0,
       icon: Coins,
       color: "emerald",
@@ -112,7 +100,12 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <AdminLayout title="Operations Command Center">
+    <AdminLayout title="Master Admin Dashboard">
+      <div className="flex flex-wrap gap-3">
+        <Link href="/admin/staff/access" className="btn-secondary">Manage team access</Link>
+        <Link href="/admin/commercial?queue=all" className="btn-secondary">Open commercial workspace</Link>
+        <Link href="/admin/operations?queue=awarded" className="btn-secondary">Review new project awards</Link>
+      </div>
       {/* Top High-Level Network Health Bar */}
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -126,7 +119,7 @@ export default async function AdminDashboardPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Audited Workshops</span>
+            <span>Approved Workshops</span>
             <Building2 className="size-4 text-teal-700" />
           </div>
           <p className="mt-2 text-2xl font-black text-slate-900">{stats.auditedVendors}</p>
@@ -138,19 +131,19 @@ export default async function AdminDashboardPage() {
             <span>Pending Audits</span>
             <ShieldCheck className="size-4 text-amber-600" />
           </div>
-          <p className="mt-2 text-2xl font-black text-amber-700">{stats.pendingVendorApprovals}</p>
+          <p className="mt-2 text-2xl font-black text-amber-700">{stats.vendorVerificationQueue}</p>
           <p className="mt-1 text-[11px] text-slate-400">Awaiting shop-floor inspection</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Live Bottlenecks</span>
+            <span>Projects with Overdue Milestones</span>
             <AlertTriangle className="size-4 text-rose-600" />
           </div>
           <p className="mt-2 text-2xl font-black text-rose-700">
-            {stats.rfqIntakeQueue + stats.quickBookingQueue + stats.projectRiskQueue + stats.qcReviewQueue}
+            {stats.projectRiskQueue}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">Items requiring operations action</p>
+          <Link href="/admin/projects?queue=overdue" className="mt-1 block text-xs font-semibold text-brand-dark underline">Review overdue projects</Link>
         </div>
       </div>
 
@@ -158,57 +151,28 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="ui-eyebrow">Team ownership</p>
-            <h2 id="my-queue-title" className="mt-1 text-lg font-bold text-slate-900">My assigned queue</h2>
+            <h2 id="my-queue-title" className="mt-1 text-lg font-bold text-slate-900">My assigned RFQs</h2>
           </div>
-          <span className="text-xs text-slate-500">{myAssignments.length} assigned item{myAssignments.length === 1 ? "" : "s"}</span>
+          <div className="flex flex-wrap gap-3 text-sm font-semibold text-brand-dark">
+            <Link href="/admin/requests?ownership=unassigned" className="underline">Unassigned RFQs</Link>
+            <Link href="/admin/work?view=mine" className="underline">My other queues</Link>
+          </div>
         </div>
-        {myAssignments.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No queue items are assigned to you yet. Assign an RFQ from the review queue to start.</p>
+        {myAssignments === null ? (
+          <p role="alert" className="text-sm text-red-800">Assigned RFQs are temporarily unavailable.</p>
+        ) : myAssignments.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No RFQs are assigned to you.</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-3">
-            {(["rfq", "vendor_audit", "quote", "qc", "payment", "quick_booking"] as const).map((queueType) => {
-              const count = myAssignments.filter((item) => item.queue_type === queueType).length;
-              return <div key={queueType} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3"><span className="block text-[10px] font-bold uppercase tracking-wide text-slate-500">{queueType.replace("_", " ")}</span><strong className="mt-1 block text-xl text-slate-900">{count}</strong></div>;
-            })}
+            {myAssignments.map((rfq) => (
+              <Link key={rfq.id} href={`/admin/requests/${rfq.id}`} className="rounded-lg border border-line p-3 hover:border-brand">
+                <span className="block break-words font-semibold">{rfq.project_title}</span>
+                <span className="text-sm text-muted">{rfq.status}</span>
+              </Link>
+            ))}
           </div>
         )}
       </section>
-
-      {/* Interactive 5-Stage Procurement Pipeline Navigator */}
-      <Card>
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">Managed Procurement Pipeline Stages</h2>
-            <p className="text-xs text-slate-500">Click any stage to jump directly into the active operations queue.</p>
-          </div>
-          <span className="text-xs font-mono font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200">
-            Snapshot · {refreshedAt}
-          </span>
-        </div>
-
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-          {pipelineStages.map((stage) => (
-            <Link
-              key={stage.id}
-              href={stage.href}
-              className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition hover:border-teal-500 hover:bg-teal-50/30"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 group-hover:text-teal-700">
-                  {stage.name}
-                </span>
-                <span className="font-mono text-xs font-extrabold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">
-                  {stage.count}
-                </span>
-              </div>
-              <div className="mt-3 flex items-center justify-end text-[11px] font-bold text-teal-600">
-                <span>View Queue</span>
-                <ChevronRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </Card>
 
       {/* Operational Action Queues (Interactive Grid) */}
       <div>
