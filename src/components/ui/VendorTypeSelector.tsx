@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Building2, CheckCircle2, Factory, Loader2, UserRoundCog } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { AuthField } from "@/components/ui/AuthField";
@@ -34,10 +33,10 @@ export function VendorTypeSelector() {
   }
 
   return (
-    <form className="grid gap-5" action="/api/vendor/register" method="post" encType="multipart/form-data" onSubmit={submit} aria-busy={submitting}>
-      {error && <p role="alert" className="rounded border border-red-300 bg-red-950 p-4 text-white">{error}</p>}
+    <form className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5" action="/api/vendor/register" method="post" encType="multipart/form-data" onSubmit={submit} aria-busy={submitting}>
+      {error && <p role="alert" className="ui-feedback-error">{error}</p>}
       <div className="grid gap-3">
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-teal-300">Register as</p>
+        <p className="text-sm font-semibold">Register as</p>
         <div className="grid gap-3 md:grid-cols-2">
           <VendorTypeButton
             active={type === "individual"}
@@ -58,18 +57,9 @@ export function VendorTypeSelector() {
 
       <input name="vendorType" type="hidden" value={type} />
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-white/10 bg-slate-950/45 p-4"
-          exit={{ opacity: 0, y: -8 }}
-          initial={{ opacity: 0, y: 8 }}
-          key={type}
-          transition={{ duration: 0.22 }}
-        >
-          {type === "individual" ? <IndividualVendorForm /> : <CompanyVendorForm />}
-        </motion.div>
-      </AnimatePresence>
+      <div className="min-w-0 rounded-xl border border-[var(--ui-paper-line)] bg-[var(--ui-paper)] p-3 sm:p-4">
+        {type === "individual" ? <IndividualVendorForm /> : <CompanyVendorForm />}
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <AuthField label="Phone number" name="phone" required />
@@ -80,20 +70,20 @@ export function VendorTypeSelector() {
         <AuthField label="Password" name="password" type="password" minLength={8} required />
       </div>
 
-      <label className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-slate-200">
-        <input className="mt-1 size-4 accent-teal-500" name="agreementAccepted" type="checkbox" required />
+      <label className="flex items-start gap-3 rounded-lg border border-[var(--ui-paper-line)] p-4 text-sm leading-6">
+        <input className="mt-1 size-4 shrink-0 accent-[var(--ui-forest)]" name="agreementAccepted" type="checkbox" required />
         <span>
           I agree to Vendor Agreement, Terms of Service, Privacy Policy, and Marketplace Policies.
         </span>
       </label>
 
-      <Button className="rounded-2xl bg-teal-500 hover:bg-teal-400" disabled={submitting} type="submit">
-        {submitting ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+      <Button disabled={submitting} type="submit">
+        {submitting ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : null}
         Submit Vendor Profile
       </Button>
 
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
-        <CheckCircle2 className="size-4 text-teal-300" />
+      <div className="onboarding-muted flex items-start gap-2 text-sm">
+        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[var(--ui-forest)]" />
         Vendor account status will remain pending until RKISPro admin approval.
       </div>
     </form>
@@ -115,18 +105,18 @@ function VendorTypeButton({
 }) {
   return (
     <button
-      className={`rounded-xl border p-4 text-left transition ${active ? "border-teal-300/50 bg-teal-400/10 text-white shadow-lg shadow-teal-950/20" : "border-white/10 bg-white/[0.04] text-slate-200 hover:border-white/20 hover:bg-white/[0.07]"}`}
+      className={`min-w-0 rounded-lg border p-3 text-left transition-colors sm:p-4 ${active ? "border-[var(--ui-forest)] bg-[var(--ui-forest-soft)] ring-1 ring-inset ring-[var(--ui-forest)]" : "border-[var(--ui-paper-line)] bg-white hover:border-[var(--ui-forest)]"}`}
       aria-pressed={active}
       onClick={onClick}
       type="button"
     >
       <div className="flex items-start gap-3">
-        <div className="grid size-10 place-items-center rounded-2xl bg-teal-400/10 text-teal-300">
+        <div className="onboarding-icon size-9">
           {active ? <Building2 className="size-5" /> : icon}
         </div>
         <div>
           <strong>{label}</strong>
-          <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
+          <p className="onboarding-muted mt-1 text-sm leading-5">{description}</p>
         </div>
       </div>
     </button>

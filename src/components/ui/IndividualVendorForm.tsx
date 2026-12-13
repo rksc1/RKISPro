@@ -16,8 +16,8 @@ export function IndividualVendorForm() {
       </div>
       <AuthField label="Profile photo" name="profilePhoto" type="file" accept="image/*" />
       <AuthField label="ID proof" name="idProof" type="file" accept="image/*,.pdf" />
-      <label className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-        <input name="availableForQuickBooking" type="checkbox" value="true" defaultChecked />
+      <label className="flex items-center gap-2 text-sm font-semibold">
+        <input name="availableForQuickBooking" type="checkbox" value="true" defaultChecked className="accent-[var(--ui-forest)]" />
         Available for quick booking
       </label>
     </div>

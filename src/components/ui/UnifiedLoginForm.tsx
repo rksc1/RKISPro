@@ -2,10 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2, LogIn, ShieldCheck } from "lucide-react";
 import { AuthField } from "@/components/ui/AuthField";
-import { Logo } from "@/components/ui/Logo";
 import { enquiryLink } from "@/lib/auth/enquiry-return";
 
 function friendlyLoginError(message?: string) {
@@ -51,6 +49,7 @@ export function UnifiedLoginForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loading) return;
     setLoading(true);
     setToast(null);
 
@@ -74,33 +73,50 @@ export function UnifiedLoginForm({
       const roleRoot = String(payload?.redirectTo ?? "").split("/")[1];
       window.location.href = target && target.origin === window.location.origin && target.pathname.startsWith("/" + roleRoot + "/")
         ? target.pathname + target.search : payload?.redirectTo ?? "/";
+    } catch {
+      setToast({ type: "error", message: "Could not reach RKISPro. Check your connection and try again." });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    if (loading || !email) return;
+    setLoading(true);
+    setToast(null);
+    try {
+      const response = await fetch("/api/auth/resend-confirmation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, next: enquiryNext })
+      });
+      const payload = await response.json().catch(() => null);
+      setToast(response.ok
+        ? { type: "success", message: payload?.message ?? "Confirmation email sent again." }
+        : { type: "error", message: payload?.error ?? "Could not resend confirmation email." });
+    } catch {
+      setToast({ type: "error", message: "Could not resend confirmation email. Check your connection and try again." });
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <motion.div
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-xl rounded-xl border border-white/10 bg-white/[0.07] p-6 shadow-xl shadow-slate-950/40 backdrop-blur-xl sm:p-8"
-      initial={{ opacity: 0, y: 16 }}
-      transition={{ duration: 0.4 }}
-    >
+    <div className="onboarding-card max-w-lg">
       <div className="grid justify-items-center text-center">
-        <Logo variant="light" size="md" priority />
-        <div className="mt-7 grid size-12 place-items-center rounded-2xl bg-teal-400/10 text-teal-300 ring-1 ring-teal-300/20">
-          <ShieldCheck className="size-6" />
+        <div className="onboarding-icon size-10">
+          <ShieldCheck className="size-6" aria-hidden="true" />
         </div>
-        <h1 className="mt-4 text-3xl font-black text-white">Login to RKISPro</h1>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight">Login to RKISPro</h1>
       </div>
 
       {toast ? (
-        <div className={`mt-5 rounded-2xl border px-4 py-3 text-sm font-semibold ${toast.type === "success" ? "border-teal-300/30 bg-teal-400/10 text-teal-100" : "border-red-300/30 bg-red-400/10 text-red-100"}`}>
+        <div role={toast.type === "error" ? "alert" : "status"} className={`mt-5 ${toast.type === "success" ? "ui-feedback-success" : "ui-feedback-error"}`}>
           {toast.message}
         </div>
       ) : null}
 
-      <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
+      <form className="mt-6 grid gap-4" method="post" onSubmit={handleSubmit} aria-busy={loading}>
         <AuthField
           autoComplete="email"
           label="Email"
@@ -118,7 +134,7 @@ export function UnifiedLoginForm({
           required
         />
         <button
-          className="inline-flex w-fit items-center gap-2 rounded-xl text-sm font-semibold text-slate-300 hover:text-teal-300"
+          className="onboarding-link inline-flex min-h-8 w-fit items-center gap-2 text-sm"
           onClick={() => setShowPassword((value) => !value)}
           type="button"
         >
@@ -126,62 +142,47 @@ export function UnifiedLoginForm({
           {showPassword ? "Hide password" : "Show password"}
         </button>
         <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal-500 px-5 text-sm font-black text-white shadow-lg shadow-teal-950/30 transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-70"
+          className="btn-primary"
           disabled={loading}
           type="submit"
         >
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
+          {loading ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : <LogIn className="size-4" aria-hidden="true" />}
           Login
         </button>
       </form>
 
       {needsConfirmation ? (
-        <form
-          className="mt-4 grid gap-3 rounded-2xl border border-white/10 bg-slate-950/35 p-4"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            setLoading(true);
-            const response = await fetch("/api/auth/resend-confirmation", { 
-              method: "POST", 
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email, next: enquiryNext })
-            });
-            const payload = await response.json().catch(() => null);
-            setToast(response.ok
-              ? { type: "success", message: payload?.message ?? "Confirmation email sent again." }
-              : { type: "error", message: payload?.error ?? "Could not resend confirmation email." });
-            setLoading(false);
-          }}
-        >
-          <p className="text-sm leading-6 text-slate-300">
+        <div className="mt-4 grid gap-3 rounded-lg border border-[var(--ui-paper-line)] bg-[var(--ui-paper)] p-4">
+          <p className="onboarding-muted text-sm leading-6">
             Did not receive the confirmation email? Enter the same email and resend it.
           </p>
           <button
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-teal-300/30 px-4 text-sm font-bold text-teal-200 hover:bg-teal-400/10"
+            className="btn-secondary"
             disabled={loading || !email}
-            type="submit"
+            type="button"
+            onClick={resendConfirmation}
           >
             Resend confirmation email
           </button>
-        </form>
+        </div>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-300">
-        <Link className="font-semibold text-teal-300 hover:text-teal-200" href="/auth/forgot-password">Forgot password?</Link>
+      <div className="onboarding-muted mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <Link className="onboarding-link" href="/auth/forgot-password">Forgot password?</Link>
         <p>
-          New to RKISPro? <Link className="font-bold text-teal-300 hover:text-teal-200" href={enquiryNext ? enquiryLink("/customer/register", enquiryNext) : "/auth"}>Create account</Link>
+          New to RKISPro? <Link className="onboarding-link" href={enquiryNext ? enquiryLink("/customer/register", enquiryNext) : "/auth"}>Create account</Link>
         </p>
       </div>
-      <div className="mt-4 rounded-2xl border border-white/10 bg-slate-950/35 p-4 text-sm leading-6 text-slate-300">
+      <div className="onboarding-muted mt-4 border-t border-[var(--ui-paper-line)] pt-3 text-sm leading-6">
         Need help accessing your account?{" "}
-        <Link className="font-bold text-teal-300 hover:text-teal-200" href="/contact">
+        <Link className="onboarding-link" href="/contact">
           Contact RKISPro support
         </Link>
         .
       </div>
-      <p className="mt-5 text-center text-xs leading-5 text-slate-400">
+      <p className="onboarding-muted mt-5 text-center text-xs leading-5">
         By continuing, you agree to RKISPro Terms, Privacy Policy, Vendor Agreement, and Marketplace Policies.
       </p>
-    </motion.div>
+    </div>
   );
 }

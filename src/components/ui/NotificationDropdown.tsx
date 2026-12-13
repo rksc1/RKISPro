@@ -16,10 +16,10 @@ export function NotificationDropdown({
   role: "customer" | "vendor" | "admin";
 }) {
   return (
-    <div className="absolute right-0 z-20 mt-3 w-[min(24rem,calc(100vw-2rem))] rounded-lg border border-edge bg-surface p-3 shadow-xl">
+    <div className="absolute right-0 z-20 mt-3 w-[min(24rem,calc(100vw-4rem))] rounded-lg border border-edge bg-surface p-3 shadow-xl">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="text-sm font-bold text-brand-dark">Notifications</p>
-        <a className="text-xs font-bold text-brand" href={`/${role}/notifications`}>View all</a>
+        <p className="text-sm font-bold">Notifications</p>
+        <a className="inline-flex min-h-10 items-center text-sm font-semibold text-[var(--ui-forest)] underline underline-offset-2" href={`/${role}/notifications`}>View all</a>
       </div>
 
       {notifications.length === 0 ? (
@@ -35,12 +35,12 @@ export function NotificationDropdown({
                 }`}
                 type="submit"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-bold text-slate-900">{notification.title}</p>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <p className="min-w-0 break-words text-sm font-bold text-slate-900">{notification.title}</p>
                   <NotificationBadge type={notification.type} />
                 </div>
                 <p className="mt-1 line-clamp-2 text-xs text-slate-600">{notification.message}</p>
-                <p className="mt-2 text-[11px] font-semibold text-slate-400">{formatDate(notification.createdAt)}</p>
+                <p className="mt-2 text-xs text-slate-600">{formatDate(notification.createdAt)}</p>
               </button>
             </form>
           ))}

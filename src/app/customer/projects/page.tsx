@@ -14,7 +14,11 @@ export default async function CustomerProjectsPage() {
   return (
     <CustomerLayout title="Execution tracking">
       {projects.length === 0 ? (
-        <EmptyState title="No awarded projects yet" description="Awarded requirements will appear here with vendor, delivery, milestone, and payment tracking." />
+        <EmptyState
+          title="No awarded projects yet"
+          description="Awarded requirements will appear here with workshop, delivery, milestone, and payment tracking."
+          action={<Button href="/customer/requests" variant="secondary">View my requirements</Button>}
+        />
       ) : (
         <div className="grid gap-4">
           {projects.map((project) => (

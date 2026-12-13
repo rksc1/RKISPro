@@ -41,13 +41,13 @@ export function ManagedRFQForm({ children }: { children: ReactNode }) {
   return (
     <form className="grid gap-6" encType="multipart/form-data" aria-busy={isSubmitting} method="post" onSubmit={handleSubmit}>
       {error ? (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+        <div role="alert" className="ui-feedback-error">
           {error}
         </div>
       ) : null}
       {children}
       <button
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70 sm:w-fit"
+        className="btn-primary w-full sm:w-fit"
         disabled={isSubmitting}
         type="submit"
       >

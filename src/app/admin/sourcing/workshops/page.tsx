@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { PortalShell } from "@/components/layout/PortalShell";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { WorkSummary, WorkspaceNotice, WorkspaceStatus, workspaceOwner } from "@/components/ui/WorkspaceQueue";
 import { getStaffFromCookie } from "@/lib/auth";
 import { staffWorkspaceLinks } from "@/lib/auth/staff-access";
 import { getSupabase } from "@/lib/db";
@@ -53,8 +54,8 @@ export default async function SourcingWorkshopsPage({ searchParams }: { searchPa
       showNotifications={staff.access.master} links={staffWorkspaceLinks(staff.access)}>
       <div><Button href="/admin/sourcing" variant="secondary">Back to sourcing</Button></div>
       <p className="text-sm text-muted">Coordinate physical audits for workshops awaiting verification. Record scheduling and follow-up here. Final clearance uses the existing audit process.</p>
-      {params.result === "saved" && <p role="status" className="ui-panel p-4 text-sm">Workshop follow-up updated.</p>}
-      {params.result === "error" && <p role="alert" className="ui-panel p-4 text-sm text-red-800">The update could not be saved. Check ownership and current verification status.</p>}
+      {params.result === "saved" && <WorkspaceNotice>Workshop follow-up updated.</WorkspaceNotice>}
+      {params.result === "error" && <WorkspaceNotice error>The update could not be saved. Check ownership and current verification status.</WorkspaceNotice>}
       {workshops.length === 0 && <Card><p className="text-sm text-muted">No pending workshops in your verification queue.</p></Card>}
       {workshops.slice(0, 30).map((workshop) => (
         <Card key={workshop.id} className="grid gap-3">
@@ -62,11 +63,15 @@ export default async function SourcingWorkshopsPage({ searchParams }: { searchPa
             <h2 className="break-words font-bold">{workshop.company_name}</h2>
             <p className="text-sm text-muted">{workshop.location} · {workshop.verified_badge ?? "No tier recorded"}</p>
           </div>
+          <WorkSummary owner={workspaceOwner(workshop.assigned_to, actor, members)}
+            status={<WorkspaceStatus tone="attention">Awaiting verification</WorkspaceStatus>}
+            nextAction="Coordinate the physical audit or record a blocker"
+          />
           {workshop.audit_note && <p className="whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-sm"><strong>Latest follow-up</strong><br />{workshop.audit_note}</p>}
-          {canAssign && <form action={updateWorkshop} className="flex flex-wrap items-end gap-2">
+          {canAssign && <form action={updateWorkshop} className="workspace-owner">
             <input type="hidden" name="action" value="assign" /><input type="hidden" name="target" value={workshop.id} /><input type="hidden" name="page" value={page} />
             <label className="grid gap-1 text-sm font-semibold">Audit coordinator
-              <select name="owner" defaultValue={workshop.assigned_to ?? "none"} className="min-h-11 max-w-full rounded-lg border border-line px-3">
+              <select name="owner" defaultValue={workshop.assigned_to ?? "none"} className="ui-control w-full">
                 <option value="none">Unassigned</option>
                 {workshop.assigned_to && !members.some((member) => member.id === workshop.assigned_to) &&
                   <option value={workshop.assigned_to} disabled>Outside sourcing roster</option>}

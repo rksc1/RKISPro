@@ -21,19 +21,19 @@ export default async function VendorFinancePage() {
   return (
     <VendorLayout title="Finance & Payments">
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="bg-gradient-to-br from-brand-dark to-slate-900 text-white">
-          <h3 className="text-sm font-semibold text-slate-300">Total Earnings</h3>
-          <p className="mt-2 text-3xl font-black">₹{finance.stats.totalEarnings.toLocaleString()}</p>
-          <p className="mt-1 text-xs text-slate-400">All-time cleared payouts</p>
+        <Card className="bg-[var(--ui-forest-soft)] text-[var(--ui-paper-ink)]">
+          <h3 className="text-sm font-semibold text-[var(--ui-paper-muted)]">Total Earnings</h3>
+          <p className="mt-2 text-2xl font-bold tabular-nums">₹{finance.stats.totalEarnings.toLocaleString("en-IN")}</p>
+          <p className="mt-1 text-xs text-[var(--ui-paper-muted)]">All-time cleared payouts</p>
         </Card>
         <Card>
           <h3 className="text-sm font-semibold text-muted">Pending Payouts</h3>
-          <p className="mt-2 text-3xl font-black text-amber-600">₹{finance.stats.pendingPayouts.toLocaleString()}</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-amber-800">₹{finance.stats.pendingPayouts.toLocaleString("en-IN")}</p>
           <p className="mt-1 text-xs text-muted">Awaiting transfer from RKISPro</p>
         </Card>
         <Card>
           <h3 className="text-sm font-semibold text-muted">Total Project Value</h3>
-          <p className="mt-2 text-3xl font-black text-slate-950">₹{finance.stats.totalProjectValue.toLocaleString()}</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-slate-950">₹{finance.stats.totalProjectValue.toLocaleString("en-IN")}</p>
           <p className="mt-1 text-xs text-muted">Gross value of all awarded projects</p>
         </Card>
       </div>

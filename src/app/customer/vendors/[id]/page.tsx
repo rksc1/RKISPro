@@ -44,7 +44,7 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
         <div className="flex items-center justify-between">
           <Link
             href="/customer/vendors"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-600 transition"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[var(--ui-forest)] transition"
           >
             <ArrowLeft className="size-4" />
             <span>Back to Verified Directory</span>
@@ -76,7 +76,7 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
                       className="size-16 rounded-2xl border border-slate-200 object-cover shadow-2xs"
                     />
                   ) : (
-                    <div className="flex size-16 items-center justify-center rounded-2xl border border-slate-200 bg-teal-50 text-2xl font-black text-teal-800 shadow-2xs">
+                    <div className="flex size-16 items-center justify-center rounded-2xl border border-slate-200 bg-[var(--ui-forest-soft)] text-2xl font-black text-[var(--ui-forest)] shadow-2xs">
                       {(displayName || "V").charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -91,18 +91,18 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
                         </span>
                       )}
                     </div>
-                    <h1 className="mt-2 text-2xl font-black text-slate-950">
+                    <h2 className="mt-2 text-2xl font-black text-slate-950">
                       {displayName}
-                    </h1>
-                    <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
-                      <MapPin className="size-4 text-teal-600" />
+                    </h2>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--ui-paper-muted)]">
+                      <MapPin className="size-4 text-[var(--ui-forest)]" />
                       {location}
                     </p>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3 text-center sm:text-right">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-teal-800">Trust Score</span>
+                <div className="rounded-xl border border-[var(--ui-paper-line)] bg-teal-50/70 p-3 text-center sm:text-right">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ui-forest)]">Trust Score</span>
                   <p className="text-xl font-black text-teal-950">{vendor.trustScore || 85}/100</p>
                 </div>
               </div>
@@ -110,19 +110,19 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
               {/* Facility Metrics */}
               <div className="mt-6 grid gap-3 text-sm sm:grid-cols-2 md:grid-cols-4">
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Experience</span>
+                  <span className="text-xs font-bold uppercase tracking-wide text-[var(--ui-paper-muted)]">Experience</span>
                   <strong className="mt-1 block text-lg font-black text-slate-900">{vendor.experienceYears} Years</strong>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Workforce</span>
+                  <span className="text-xs font-bold uppercase tracking-wide text-[var(--ui-paper-muted)]">Workforce</span>
                   <strong className="mt-1 block text-lg font-black text-slate-900">{vendor.workerCount} Workers</strong>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Completed Jobs</span>
+                  <span className="text-xs font-bold uppercase tracking-wide text-[var(--ui-paper-muted)]">Completed Jobs</span>
                   <strong className="mt-1 block text-lg font-black text-slate-900">{vendor.completedProjectsCount}+</strong>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Rating</span>
+                  <span className="text-xs font-bold uppercase tracking-wide text-[var(--ui-paper-muted)]">Rating</span>
                   <strong className="mt-1 flex items-center gap-1 text-lg font-black text-slate-900">
                     <Star className="size-4 fill-amber-400 text-amber-500" />
                     {vendor.rating > 0 ? vendor.rating.toFixed(1) : "4.8"}
@@ -137,7 +137,7 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
                   <div className="mt-2 flex flex-wrap gap-2">
                     {vendor.machineryList.map((m) => (
                       <span key={m} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 shadow-3xs">
-                        <Wrench className="size-3.5 text-teal-600" />
+                        <Wrench className="size-3.5 text-[var(--ui-forest)]" />
                         {m}
                       </span>
                     ))}
@@ -171,7 +171,7 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
             <Card>
               <h3 className="text-base font-bold text-slate-900">Verified Client Reviews</h3>
               {reviews.length === 0 ? (
-                <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center text-sm text-slate-500">
+                <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center text-sm text-[var(--ui-paper-muted)]">
                   No direct reviews yet. Client reviews appear automatically after milestone completion.
                 </div>
               ) : (
@@ -181,7 +181,7 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-900">{review.customer?.companyName || review.customer?.name}</span>
-                          <span className="text-xs text-slate-400">{new Date(review.createdAt).toLocaleDateString()}</span>
+                          <span className="text-xs text-[var(--ui-paper-muted)]">{new Date(review.createdAt).toLocaleDateString()}</span>
                         </div>
                         <div className="flex text-amber-500">
                           {Array.from({ length: 5 }).map((_, i) => (
@@ -204,7 +204,7 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
             {/* Direct Action Card */}
             <Card className="border-teal-500/30 bg-gradient-to-b from-teal-500/[0.04] to-transparent">
               <h3 className="text-base font-bold text-slate-900">Engage Contractor</h3>
-              <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+              <p className="mt-1 text-xs text-[var(--ui-paper-muted)] leading-relaxed">
                 Connect with this verified facility through RKISPro&apos;s managed procurement workflow.
               </p>
 
@@ -224,7 +224,7 @@ export default async function CustomerVendorProfilePage({ params }: { params: Pr
 
               <div className="mt-5 rounded-xl border border-teal-200/80 bg-teal-50/60 p-3.5 text-xs text-teal-900 leading-relaxed">
                 <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-teal-950">
-                  <Lock className="size-3.5 text-teal-700" />
+                  <Lock className="size-3.5 text-[var(--ui-forest)]" />
                   Payment terms recorded
                 </div>
                 <p className="mt-1">

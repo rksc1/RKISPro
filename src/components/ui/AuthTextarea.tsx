@@ -8,11 +8,11 @@ export function AuthTextarea({ label, id, className = "", ...props }: AuthTextar
   const textareaId = id ?? props.name;
 
   return (
-    <label className="grid gap-2 text-sm font-semibold text-slate-100" htmlFor={textareaId}>
+    <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 text-sm font-semibold" htmlFor={textareaId}>
       {label}
       <textarea
         id={textareaId}
-        className={`ui-control min-h-28 border-white/10 bg-slate-950/55 py-3 text-white placeholder:text-slate-500 focus:border-teal-300 focus:ring-teal-300/20 ${className}`}
+        className={`ui-control min-h-28 w-full min-w-0 max-w-full py-3 font-normal ${className}`}
         {...props}
       />
     </label>

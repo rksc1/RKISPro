@@ -48,7 +48,7 @@ export function QuoteCard({ quote, footer }: QuoteCardProps) {
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-xl font-black text-slate-950">{quote.vendor?.companyName ?? "Vendor quote"}</h2>
               <VerifiedBadge badge={quote.vendor?.verifiedBadge} size="sm" />
-              <Link href={`/customer/vendors/${quote.vendorId}`} className="text-sm font-bold text-teal-600 hover:underline">
+              <Link href={`/customer/vendors/${quote.vendorId}`} className="text-sm font-bold text-[var(--ui-forest)] underline-offset-2 hover:underline">
                 View Profile &rarr;
               </Link>
             </div>
@@ -63,7 +63,7 @@ export function QuoteCard({ quote, footer }: QuoteCardProps) {
             <QuoteStatusBadge status={quote.status} />
           </div>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <div className="rounded-lg border border-line bg-canvas p-4">
             <span className="text-xs font-bold uppercase tracking-wide text-muted">Execution fit</span>
             <strong className="mt-1 block text-lg text-slate-950">{executionFitLabel}</strong>
@@ -78,7 +78,7 @@ export function QuoteCard({ quote, footer }: QuoteCardProps) {
           </div>
           <div className="rounded-lg border border-line bg-white p-4">
             <span className="text-xs font-bold uppercase tracking-wide text-muted">Buyer quote (INR)</span>
-            <strong className="mt-1 block text-xl text-slate-950">INR {Number(quote.amount).toLocaleString("en-IN")}</strong>
+            <strong className="mt-1 block text-xl tabular-nums text-slate-950">INR {Number(quote.amount).toLocaleString("en-IN")}</strong>
           </div>
         </div>
         <div className="grid gap-2 text-sm md:grid-cols-2">

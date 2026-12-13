@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CustomerLayout } from "@/components/layout/CustomerLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getCustomerFromCookie } from "@/lib/auth";
 import { getCustomerMarketplaceRequests } from "@/services/marketplace-request-service";
@@ -21,8 +22,7 @@ export default async function CustomerRequestsPage() {
         {/* Header Bar */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-black text-slate-900">Managed RFQs & Requirements</h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[var(--ui-paper-muted)]">
               Track the engineering review, contractor shortlisting, and quotation status for all your posted industrial jobs.
             </p>
           </div>
@@ -34,21 +34,10 @@ export default async function CustomerRequestsPage() {
 
         {/* Requests List */}
         {requests.length === 0 ? (
-          <Card className="text-center py-12">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
-              <FileText className="size-7" />
-            </div>
-            <h2 className="mt-4 text-xl font-bold text-slate-900">No Industrial RFQs Posted Yet</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 leading-relaxed">
-              When you post custom fabrication, machining, CNC, or structural engineering requirements, RKISPro reviews the specs, shortlists vetted vendors, and collects structured bids for you.
-            </p>
-            <div className="mt-6 flex justify-center">
-              <Button href="/customer/request/new" className="gap-2">
-                <Plus className="size-4" />
-                <span>Post Your First RFQ</span>
-              </Button>
-            </div>
-          </Card>
+          <EmptyState
+            title="No requests yet"
+            description="Once you post a requirement, you can track its review and quotations here."
+          />
         ) : (
           <div className="grid gap-4">
             {requests.map((request) => {
@@ -62,11 +51,11 @@ export default async function CustomerRequestsPage() {
                   }`}
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="grid gap-2">
+                    <div className="grid min-w-0 gap-2">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <Link
                           href={`/customer/requests/${request.id}`}
-                          className="text-lg font-bold text-slate-900 hover:text-teal-600 transition"
+                          className="text-lg font-bold text-slate-900 hover:text-[var(--ui-forest)] transition"
                         >
                           {request.projectTitle}
                         </Link>
@@ -77,26 +66,26 @@ export default async function CustomerRequestsPage() {
                         {request.description}
                       </p>
 
-                      <div className="mt-1 flex flex-wrap gap-4 text-xs font-medium text-slate-500">
+                      <div className="mt-1 flex flex-wrap gap-4 text-xs font-medium text-[var(--ui-paper-muted)]">
                         <span className="flex items-center gap-1.5">
-                          <Layers className="size-3.5 text-teal-600" />
+                          <Layers className="size-3.5 text-[var(--ui-forest)]" />
                           <strong>Service:</strong> {request.serviceType}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <ShieldCheck className="size-3.5 text-teal-600" />
+                          <ShieldCheck className="size-3.5 text-[var(--ui-forest)]" />
                           <strong>Material:</strong> {request.materialType}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <MapPin className="size-3.5 text-teal-600" />
+                          <MapPin className="size-3.5 text-[var(--ui-forest)]" />
                           {request.location}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <Clock className="size-3.5 text-teal-600" />
+                          <Clock className="size-3.5 text-[var(--ui-forest)]" />
                           <strong>Deadline:</strong> {request.deadline}
                         </span>
                         {request.drawingUrls?.length > 0 && (
                           <span className="flex items-center gap-1.5">
-                            <FileText className="size-3.5 text-teal-600" />
+                            <FileText className="size-3.5 text-[var(--ui-forest)]" />
                             {request.drawingUrls.length} File(s)
                           </span>
                         )}

@@ -21,32 +21,28 @@ export async function PortalShell({
   showNotifications?: boolean;
   children: ReactNode;
 }) {
-  return (
-    <div
-      className="min-h-screen lg:flex bg-surface-muted text-foreground"
-    >
-      <Sidebar title={sidebarTitle} links={links} />
+  const isMemberPortal = role === "customer" || role === "vendor";
 
-      <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-8">
-        <div className="mx-auto grid max-w-6xl gap-6">
-          {/* Page header */}
-          <div
-            className="flex items-center justify-between gap-4 rounded-2xl px-5 py-4 bg-surface border border-edge shadow-sm"
-          >
-            <div>
-              <h1 className="font-display break-words text-2xl font-bold text-slate-900">{title}</h1>
-              <p className="mt-0.5 text-xs text-slate-500 uppercase tracking-widest">
-                RKISPro Dashboard
-              </p>
+  return (
+    <div className={`portal-surface min-h-screen lg:flex ${isMemberPortal ? "member-portal" : "staff-portal"}`}>
+      <Sidebar title={sidebarTitle} links={links} wide={!isMemberPortal} />
+
+      <main className={`min-w-0 flex-1 break-words px-4 py-6 sm:px-6 lg:px-8 lg:pb-8 ${isMemberPortal ? "member-main" : "pb-8"}`}>
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 sm:gap-6">
+          <header className="portal-heading flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="font-display break-words text-xl font-bold sm:text-2xl">{title}</h1>
             </div>
-            {showNotifications && <NotificationBell role={role} userId={userId} />}
-          </div>
+            {showNotifications && (
+              <div className="shrink-0"><NotificationBell role={role} userId={userId} /></div>
+            )}
+          </header>
 
           {children}
         </div>
       </main>
 
-      <MobileBottomNav role={role} />
+      {isMemberPortal && <MobileBottomNav role={role} links={links} />}
     </div>
   );
 }

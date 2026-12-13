@@ -13,8 +13,8 @@ export function TransactionTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-white shadow-soft">
-      <div className="overflow-x-auto">
+    <div className="min-w-0 rounded-lg border border-line bg-white">
+      <div className="overflow-x-auto rounded-lg" tabIndex={0} role="region" aria-label="Transaction history">
         <table className="min-w-full divide-y divide-line text-sm">
           <thead className="bg-canvas text-left text-xs uppercase tracking-wider text-muted">
             <tr>
@@ -31,18 +31,18 @@ export function TransactionTable({
             {payments.map((payment) => (
               <tr key={payment.id}>
                 <td className="px-4 py-3">
-                  <strong>{payment.project?.title ?? "Project"}</strong>
+                  <strong className="break-words">{payment.project?.title ?? "Project"}</strong>
                   <p className="text-xs text-muted">{payment.project?.customer} / {payment.project?.vendor}</p>
                 </td>
                 <td className="px-4 py-3 capitalize">{payment.paymentType}</td>
                 <td className="px-4 py-3">{payment.paymentDirection.replaceAll("_", " ")}</td>
-                <td className="px-4 py-3 font-bold"><AmountDisplay amount={payment.amount} /></td>
+                <td className="whitespace-nowrap px-4 py-3 font-bold tabular-nums"><AmountDisplay amount={payment.amount} /></td>
                 <td className="px-4 py-3"><PaymentStatusBadge status={payment.status} /></td>
                 <td className="px-4 py-3">
                   <p>{payment.paymentMethod ?? "manual"}</p>
-                  <p className="text-xs text-muted">{payment.razorpayPaymentId ?? payment.razorpayOrderId ?? "No gateway ID"}</p>
+                  <p className="max-w-40 break-all text-xs text-muted">{payment.razorpayPaymentId ?? payment.razorpayOrderId ?? "No gateway ID"}</p>
                 </td>
-                <td className="px-4 py-3">{new Date(payment.createdAt).toLocaleDateString("en-IN")}</td>
+                <td className="whitespace-nowrap px-4 py-3 tabular-nums">{new Date(payment.createdAt).toLocaleDateString("en-IN")}</td>
               </tr>
             ))}
           </tbody>

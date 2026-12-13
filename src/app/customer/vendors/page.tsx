@@ -67,30 +67,26 @@ export default async function CustomerVendorsDirectoryPage({
     <CustomerLayout title="Verified Contractor Network">
       <div className="grid gap-6">
         {/* Hero Banner with Trust Proposition */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-navy-900 to-slate-900 p-6 text-white shadow-xl sm:p-8">
-          <div className="relative z-10 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-400/10 px-3 py-1 text-xs font-semibold text-teal-300 ring-1 ring-teal-400/20">
-              <ShieldCheck className="size-3.5 text-teal-400" />
-              Audited workshop network
-            </span>
-            <h1 className="mt-3 font-display text-2xl font-black text-white sm:text-3xl">
+        <div className="rounded-lg border border-[var(--ui-paper-line)] bg-[var(--ui-forest-soft)] p-5 sm:p-6">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-xl font-bold sm:text-2xl">
               Audited Fabricators, CNC Centers & Specialists
-            </h1>
-            <p className="mt-2 text-sm text-slate-300 leading-relaxed sm:text-base">
+            </h2>
+            <p className="mt-2 text-sm text-[var(--ui-paper-muted)] leading-relaxed sm:text-base">
               Browse workshops with reviewed capabilities, approval status and job-fit information. Payment terms and inspections are agreed for each work order.
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-4 text-xs font-medium text-slate-300">
+            <div className="mt-5 flex flex-wrap gap-4 text-xs font-medium text-[var(--ui-paper-muted)]">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-teal-400" />
+                <CheckCircle2 className="size-4 text-[var(--ui-forest)]" />
                 Physical Shop-Floor Verification
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-teal-400" />
+                <CheckCircle2 className="size-4 text-[var(--ui-forest)]" />
                 Verified GSTIN & MSME
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-teal-400" />
+                <CheckCircle2 className="size-4 text-[var(--ui-forest)]" />
                 Job-specific payment terms
               </span>
             </div>
@@ -107,9 +103,10 @@ export default async function CustomerVendorsDirectoryPage({
                 <input
                   type="text"
                   name="q"
+                  aria-label="Search workshops"
                   defaultValue={searchTerm}
                   placeholder="Search by company name, machinery (e.g. CNC, Laser), or skill..."
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 text-sm font-normal text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                  className="ui-control w-full pl-10 font-normal"
                 />
               </div>
 
@@ -117,8 +114,9 @@ export default async function CustomerVendorsDirectoryPage({
               <div className="sm:col-span-3">
                 <select
                   name="city"
+                  aria-label="Workshop city"
                   defaultValue={selectedCity || "All Cities"}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                  className="ui-control w-full font-normal"
                 >
                   {popularCities.map((city) => (
                     <option key={city} value={city}>
@@ -132,8 +130,9 @@ export default async function CustomerVendorsDirectoryPage({
               <div className="sm:col-span-3">
                 <select
                   name="type"
+                  aria-label="Workshop type"
                   defaultValue={selectedType || ""}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-normal text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+                  className="ui-control w-full font-normal"
                 >
                   <option value="">All Contractor Types</option>
                   <option value="company">Industrial Companies & Plants</option>
@@ -144,7 +143,7 @@ export default async function CustomerVendorsDirectoryPage({
 
             {/* Quick Service Filter Chips */}
             <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-              <span className="flex items-center gap-1 text-xs font-semibold text-slate-500 mr-1">
+              <span className="flex items-center gap-1 text-xs font-semibold text-[var(--ui-paper-muted)] mr-1">
                 <Filter className="size-3" />
                 Category:
               </span>
@@ -154,10 +153,11 @@ export default async function CustomerVendorsDirectoryPage({
                   <button
                     key={service}
                     type="submit"
+                    aria-pressed={isActive}
                     name="service"
                     value={service === "All" ? "" : service}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${isActive
-                        ? "bg-teal-600 text-white shadow-2xs"
+                    className={`min-h-10 rounded-md px-3 py-2 text-sm font-semibold transition ${isActive
+                        ? "bg-[var(--ui-forest)] text-white shadow-2xs"
                         : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                       }`}
                   >
@@ -169,14 +169,14 @@ export default async function CustomerVendorsDirectoryPage({
               <div className="ml-auto flex items-center gap-2">
                 <button
                   type="submit"
-                  className="rounded-lg bg-teal-600 px-4 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-teal-700 transition"
+                  className="btn-primary"
                 >
                   Apply Filters
                 </button>
                 {(searchTerm || selectedCity || selectedType || selectedService) && (
                   <Link
                     href="/customer/vendors"
-                    className="text-xs font-semibold text-slate-500 hover:text-red-600 transition"
+                    className="text-xs font-semibold text-[var(--ui-paper-muted)] hover:text-red-600 transition"
                   >
                     Clear All
                   </Link>
@@ -187,7 +187,7 @@ export default async function CustomerVendorsDirectoryPage({
         </Card>
 
         {/* Results Counter */}
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <div className="flex items-center justify-between text-xs font-semibold text-[var(--ui-paper-muted)]">
           <span>Showing {vendors.length} verified contractor(s)</span>
           <span>Sorted by Trust Score & Track Record</span>
         </div>
@@ -199,7 +199,7 @@ export default async function CustomerVendorsDirectoryPage({
               <Building2 className="size-7" />
             </div>
             <h2 className="mt-4 text-xl font-bold text-slate-900">No Matching Contractors Found</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 leading-relaxed">
+            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--ui-paper-muted)] leading-relaxed">
               We couldn&apos;t find verified vendors matching your exact filters. Try broadening your search or post your requirement directly so our engineering team can source matching vendors.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -232,7 +232,7 @@ export default async function CustomerVendorsDirectoryPage({
                     {/* Top Row: Avatar, Identity, Verification */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3.5">
-                        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-gradient-to-br from-teal-50 to-slate-100 text-xl font-black text-teal-800 shadow-2xs">
+                        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-gradient-to-br from-teal-50 to-slate-100 text-xl font-black text-[var(--ui-forest)] shadow-2xs">
                           {displayName?.charAt(0).toUpperCase() || "V"}
                         </div>
                         <div>
@@ -248,12 +248,12 @@ export default async function CustomerVendorsDirectoryPage({
                           </div>
                           <Link
                             href={`/customer/vendors/${vendor.id}`}
-                            className="mt-1 block text-lg font-bold text-slate-900 hover:text-teal-600 transition"
+                            className="mt-1 block text-lg font-bold text-slate-900 hover:text-[var(--ui-forest)] transition"
                           >
                             {displayName}
                           </Link>
-                          <span className="flex items-center gap-1 text-xs text-slate-500">
-                            <MapPin className="size-3 text-teal-600" />
+                          <span className="flex items-center gap-1 text-xs text-[var(--ui-paper-muted)]">
+                            <MapPin className="size-3 text-[var(--ui-forest)]" />
                             {locationStr}
                           </span>
                         </div>
@@ -261,8 +261,8 @@ export default async function CustomerVendorsDirectoryPage({
 
                       {/* Trust Score Badge */}
                       <div className="text-right">
-                        <div className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800 border border-teal-200">
-                          <Zap className="size-3 text-teal-600" />
+                        <div className="inline-flex items-center gap-1 rounded-lg bg-[var(--ui-forest-soft)] px-2.5 py-1 text-xs font-bold text-[var(--ui-forest)] border border-[var(--ui-paper-line)]">
+                          <Zap className="size-3 text-[var(--ui-forest)]" />
                           <span>Trust: {vendor.trustScore || 80}/100</span>
                         </div>
                       </div>
@@ -271,22 +271,22 @@ export default async function CustomerVendorsDirectoryPage({
                     {/* Operational Metrics Row */}
                     <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-2.5 text-center text-xs">
                       <div>
-                        <span className="text-[10px] font-semibold text-slate-500 uppercase">Rating</span>
+                        <span className="text-[10px] font-semibold text-[var(--ui-paper-muted)] uppercase">Rating</span>
                         <div className="mt-0.5 flex items-center justify-center gap-1 font-bold text-slate-900">
                           <Star className="size-3.5 fill-amber-400 text-amber-500" />
                           <span>{vendor.rating > 0 ? vendor.rating.toFixed(1) : "4.8"}</span>
                         </div>
                       </div>
                       <div className="border-x border-slate-200">
-                        <span className="text-[10px] font-semibold text-slate-500 uppercase">Completed</span>
+                        <span className="text-[10px] font-semibold text-[var(--ui-paper-muted)] uppercase">Completed</span>
                         <div className="mt-0.5 font-bold text-slate-900">
                           {vendor.completedProjectsCount || 6}+ Jobs
                         </div>
                       </div>
                       <div>
-                        <span className="text-[10px] font-semibold text-slate-500 uppercase">Team</span>
+                        <span className="text-[10px] font-semibold text-[var(--ui-paper-muted)] uppercase">Team</span>
                         <div className="mt-0.5 font-bold text-slate-900 flex items-center justify-center gap-1">
-                          <Users className="size-3 text-slate-500" />
+                          <Users className="size-3 text-[var(--ui-paper-muted)]" />
                           <span>{vendor.workerCount || 4} Staff</span>
                         </div>
                       </div>
@@ -304,12 +304,12 @@ export default async function CustomerVendorsDirectoryPage({
                               key={machine}
                               className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-xs font-medium text-slate-700 border border-slate-200 shadow-3xs"
                             >
-                              <Wrench className="size-3 text-teal-600" />
+                              <Wrench className="size-3 text-[var(--ui-forest)]" />
                               {machine}
                             </span>
                           ))}
                           {vendor.machineryList.length > 4 && (
-                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-[var(--ui-paper-muted)]">
                               +{vendor.machineryList.length - 4} more
                             </span>
                           )}
@@ -327,7 +327,7 @@ export default async function CustomerVendorsDirectoryPage({
                           {vendor.serviceList.slice(0, 4).map((service) => (
                             <span
                               key={service}
-                              className="rounded-md bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800 border border-teal-100"
+                              className="rounded-md bg-[var(--ui-forest-soft)] px-2 py-0.5 text-xs font-medium text-[var(--ui-forest)] border border-[var(--ui-paper-line)]"
                             >
                               {service}
                             </span>
@@ -359,7 +359,7 @@ export default async function CustomerVendorsDirectoryPage({
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
                     <Link
                       href={`/customer/vendors/${vendor.id}`}
-                      className="text-xs font-bold text-teal-600 hover:text-teal-700 transition"
+                      className="text-xs font-bold text-[var(--ui-forest)] hover:text-[var(--ui-forest)] transition"
                     >
                       View Full Facility Details →
                     </Link>

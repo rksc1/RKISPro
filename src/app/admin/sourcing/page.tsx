@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PortalShell } from "@/components/layout/PortalShell";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { WorkQueueRow, WorkSummary, WorkspaceNotice, WorkspaceStatus, workspaceOwner } from "@/components/ui/WorkspaceQueue";
 import { getStaffFromCookie } from "@/lib/auth";
 import { staffWorkspaceLinks } from "@/lib/auth/staff-access";
 import { getSupabase } from "@/lib/db";
@@ -92,28 +93,38 @@ export default async function SourcingPage({ searchParams }: {
     params.result === "invited" ? "Workshop invitations sent." :
     params.result === "already-sent" ? "These workshops already received the RFQ." : null;
 
+  const summary = (item: Item) => ({
+    owner: workspaceOwner(item.assigned_to, actor, members),
+    status: <WorkspaceStatus tone={item.status === "Pending" ? "attention" : item.status === "quotes_ready" ? "complete" : "neutral"}>{statuses[item.status] ?? item.status}</WorkspaceStatus>,
+    nextAction: ({
+      Pending: "Check approval with Master Admin",
+      Approved: "Review requirements and eligible workshops",
+      Distributed: "Follow up on workshop bids",
+      quotes_ready: "Track quote review",
+    } as Record<string, string>)[item.status] ?? "Open RFQ",
+  });
   return (
-    <PortalShell title="Workshop & Sourcing" sidebarTitle="RKISPro Staff" role="admin" userId={actor}
+    <PortalShell title="Workshop & Sourcing" sidebarTitle={staff.access.master ? "Master Admin" : "RKISPro Staff"} role="admin" userId={actor}
       showNotifications={staff.access.master} links={staffWorkspaceLinks(staff.access)}>
-      <nav aria-label="Sourcing queues" className="flex flex-wrap gap-2">
+      <nav aria-label="Sourcing queues" className="workspace-filters">
         <Link href="/admin/sourcing/workshops" className="rounded-lg border border-line bg-white px-3 py-2 text-sm">Workshop verification</Link>
         {Object.entries(queues).filter(([key]) => canAssign || key === "mine" || key === "bids").map(([key, label]) => (
-          <Link key={key} href={href(key)} aria-current={!target && queue === key ? "page" : undefined}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm aria-[current]:border-brand aria-[current]:bg-teal-50 aria-[current]:font-semibold">{label}</Link>
+          <Link key={key} href={href(key)} aria-current={queue === key ? "page" : undefined}
+            className="workspace-filter">{label}</Link>
         ))}
       </nav>
-      {message && <p className="ui-panel p-4 text-sm" role="status">{message}</p>}
-      {params.result === "error" && <p className="ui-panel p-4 text-sm text-red-800" role="alert">The update could not be saved. Check ownership, the RFQ approval and requirements, and current workshop eligibility.</p>}
+      {message && <WorkspaceNotice>{message}</WorkspaceNotice>}
+      {params.result === "error" && <WorkspaceNotice error>The update could not be saved. Check ownership, the RFQ approval and requirements, and current workshop eligibility.</WorkspaceNotice>}
       {!target ? (
         <Card className="grid gap-3">
           <h2 className="font-bold">{queues[queue]}</h2>
           {items.length === 0 && <p className="text-sm text-muted">No RFQs in this queue.</p>}
           {items.slice(0, 30).map((item) => (
-            <Link key={item.id} href={`${href(queue, page)}&item=${item.id}`}
-              className="flex flex-wrap justify-between gap-2 rounded-lg border border-line p-3 hover:border-brand">
-              <span className="break-words font-semibold">{item.project_title}<small className="mt-1 block font-normal text-muted">{item.service_type} · {item.location}</small></span>
-              <span className="text-sm text-brand-dark">{statuses[item.status]} · {item.assigned_to === actor ? "Assigned to you" : members.find((member) => member.id === item.assigned_to)?.name ?? (item.assigned_to ? "Assigned" : "Unassigned")}</span>
-            </Link>
+            <WorkQueueRow key={item.id} href={`${href(queue, page)}&item=${item.id}`}
+              title={item.project_title}
+              context={<>{item.service_type} · {item.location} · Required by {item.deadline}</>}
+              {...summary(item)}
+            />
           ))}
           <nav aria-label="Sourcing pages" className="flex flex-wrap gap-2">
             {page > 1 && <Button variant="secondary" href={href(queue, page - 1)}>Previous</Button>}
@@ -131,6 +142,7 @@ export default async function SourcingPage({ searchParams }: {
               <p className="text-sm text-muted">{detail.service_type} · {detail.location} · {statuses[detail.status]}</p>
               <p className="text-sm text-muted">Required by <time dateTime={detail.deadline}>{detail.deadline}</time></p>
             </div>
+            <WorkSummary {...summary(detail)} />
             <p className="whitespace-pre-wrap break-words text-sm">{detail.description}</p>
             <p className="whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-sm"><strong>Commercial handoff</strong><br />{detail.note}</p>
             <div className="flex flex-wrap gap-2">
@@ -138,10 +150,10 @@ export default async function SourcingPage({ searchParams }: {
                 .map((file, index) => <a key={file} className="btn-secondary" href={file} target="_blank" rel="noreferrer">Open drawing {index + 1}</a>)}
             </div>
             {canAssign && (
-              <form action={changeSourcing} className="flex flex-wrap items-end gap-2 border-t border-line pt-3">
+              <form action={changeSourcing} className="workspace-owner">
                 <SourcingFields item={detail.id} queue={queue} action="assign" />
                 <label className="grid gap-1 text-sm font-semibold">Sourcing owner
-                  <select name="owner" defaultValue={detail.assigned_to ?? "none"} className="min-h-11 max-w-full rounded-lg border border-line px-3">
+                  <select name="owner" defaultValue={detail.assigned_to ?? "none"} className="ui-control w-full">
                     <option value="none">Unassigned</option>
                     {detail.assigned_to && !members.some((member) => member.id === detail.assigned_to) &&
                       <option value={detail.assigned_to} disabled>Outside sourcing roster</option>}

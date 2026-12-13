@@ -2,11 +2,20 @@ import Link from "next/link";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { WorkSummary, WorkspaceNotice, WorkspaceStatus } from "@/components/ui/WorkspaceQueue";
 import { requireRole } from "@/lib/auth/require-role";
 import { getAdminDirectory, getQueueOwners } from "@/services/admin-assignment-service";
 import { getAdminWorkItems, getMyAdminWork, isManagedQueue, managedQueues, workPageSize } from "@/services/admin-work-service";
 
 export const dynamic = "force-dynamic";
+
+const nextActions = {
+  vendor_audit: "Review the workshop audit",
+  quote: "Review the workshop quote",
+  qc: "Review submitted milestone evidence",
+  payment: "Review the pending transaction",
+  quick_booking: "Review site visit requirements",
+} as const;
 
 export default async function AdminWorkPage({ searchParams }: {
   searchParams: Promise<{ queue?: string; page?: string; view?: string; assignmentResult?: string }>;
@@ -25,22 +34,22 @@ export default async function AdminWorkPage({ searchParams }: {
 
   return (
     <AdminLayout title="Assign team work">
-      <nav aria-label="Work queues" className="flex flex-wrap gap-2">
-        <Link href="/admin/requests" className="rounded-lg border border-line bg-white px-3 py-2 text-sm">RFQs</Link>
+      <nav aria-label="Work queues" className="workspace-filters">
+        <Link href="/admin/requests" className="workspace-filter">RFQs</Link>
         {Object.entries(managedQueues).map(([key, label]) => (
           <Link key={key} href={`/admin/work?queue=${key}${view}`} aria-current={key === queue ? "page" : undefined}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm aria-[current]:border-brand aria-[current]:bg-teal-50 aria-[current]:font-semibold">
+            className="workspace-filter">
             {label}
           </Link>
         ))}
       </nav>
-      <div className="flex gap-2">
-        <Button href={`/admin/work?queue=${queue}`} variant={mine ? "secondary" : "primary"}>All work</Button>
-        <Button href={`/admin/work?queue=${queue}&view=mine`} variant={mine ? "primary" : "secondary"}>My work</Button>
-      </div>
-      {params.assignmentResult === "saved" && <p role="status" className="ui-panel p-4 text-sm text-brand-dark">Ownership saved.</p>}
-      {params.assignmentResult === "invalid" && <p role="alert" className="ui-panel p-4 text-sm text-red-800">Choose an active team member and an existing record.</p>}
-      {(!assignment || params.assignmentResult === "unavailable") && <p role="alert" className="ui-panel p-4 text-sm text-red-800">Ownership is temporarily unavailable.</p>}
+      <nav aria-label="Ownership filters" className="workspace-filters">
+        <Link href={`/admin/work?queue=${queue}`} className="workspace-filter" aria-current={!mine ? "page" : undefined}>All work</Link>
+        <Link href={`/admin/work?queue=${queue}&view=mine`} className="workspace-filter" aria-current={mine ? "page" : undefined}>My work</Link>
+      </nav>
+      {params.assignmentResult === "saved" && <WorkspaceNotice>Ownership saved.</WorkspaceNotice>}
+      {params.assignmentResult === "invalid" && <WorkspaceNotice error>Choose an active team member and an existing record.</WorkspaceNotice>}
+      {(!assignment || params.assignmentResult === "unavailable") && <WorkspaceNotice error>Ownership is temporarily unavailable.</WorkspaceNotice>}
       <Card className="grid gap-4">
         <h2 className="text-lg font-bold">{managedQueues[queue]}</h2>
         {!records ? <p role="alert" className="text-sm text-red-800">This queue could not be loaded.</p> :
@@ -49,20 +58,25 @@ export default async function AdminWorkPage({ searchParams }: {
           const ownerId = assignment?.owners.get(item.id);
           const owner = assignment?.admins.find((admin) => admin.id === ownerId);
           return (
-            <div key={item.id} className="grid gap-3 border-t border-line pt-3 sm:grid-cols-2 sm:items-center">
-              <div className="grid gap-1">
-                <Link href={item.href} className="break-words font-semibold text-brand-dark underline">{item.title}</Link>
-                <Link href={`/admin/work/history?queue=${queue}&item=${item.id}`} className="text-sm text-brand-dark underline">Ownership history</Link>
+            <div key={item.id} className="workspace-row">
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <Link href={item.href} className="break-words font-semibold text-[var(--ui-forest)] underline">{item.title}</Link>
+                <Link href={`/admin/work/history?queue=${queue}&item=${item.id}`} className="text-sm text-[var(--ui-forest)] underline">Ownership history</Link>
               </div>
+              <WorkSummary
+                owner={!assignment ? "Unavailable" : owner?.name ?? (ownerId ? "Inactive team member" : "Unassigned")}
+                status={<WorkspaceStatus tone="attention">{queue === "qc" ? "In review" : "Pending"}</WorkspaceStatus>}
+                nextAction={nextActions[queue]}
+              />
               {assignment && (
-                <form action="/api/admin/assignments" method="post" className="flex flex-wrap items-end gap-2">
+                <form action="/api/admin/assignments" method="post" className="workspace-owner">
                   <input type="hidden" name="queueType" value={queue} />
                   <input type="hidden" name="itemId" value={item.id} />
                   <input type="hidden" name="page" value={page} />
                   {mine && <input type="hidden" name="view" value="mine" />}
                   <label className="grid min-w-0 gap-1 text-sm font-semibold">
-                    Owner · {owner?.name ?? (ownerId ? "Inactive team member" : "Unassigned")}
-                    <select name="assignedTo" defaultValue={owner?.id ?? "unassigned"} className="min-h-11 max-w-full rounded-md border border-line bg-white px-3 text-sm">
+                    Assign owner
+                    <select name="assignedTo" defaultValue={owner?.id ?? "unassigned"} className="ui-control w-full">
                       <option value="unassigned">Unassigned</option>
                       {assignment.admins.map((admin) => <option key={admin.id} value={admin.id}>{admin.name} · {admin.email}</option>)}
                     </select>

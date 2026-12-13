@@ -25,11 +25,13 @@ export default async function VendorQuotePage({
   return (
     <VendorLayout title="Submit quotation">
       <Card className="max-w-2xl">
-        <Link href="/vendor/rfqs" className="mb-4 inline-block text-sm font-semibold text-teal-700">Back to assigned enquiries</Link>
+        <Link href="/vendor/rfqs" className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--ui-forest)] underline underline-offset-2">Back to assigned enquiries</Link>
         <p className="mb-5 text-sm text-slate-600">Include the full workshop price and state what it covers. RKISPro reviews your quotation before sharing a buyer offer.</p>
         <SubmissionForm label="Submit quotation for review" successPath="/vendor/rfqs" action={`/api/vendor/rfqs/${notification.id}/quote`}>
-          <Input label="Workshop quotation (INR)" name="amount" type="number" min={0.01} step="0.01" required />
-          <Input label="Timeline" name="timeline" placeholder="Example: 15 working days" required />
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+            <Input label="Workshop quotation (INR)" name="amount" type="number" inputMode="decimal" min={0.01} step="0.01" required />
+            <Input label="Timeline" name="timeline" placeholder="Example: 15 working days" required />
+          </div>
           <Textarea label="Scope, inclusions and exclusions" name="notes" rows={5} required />
           <Input
             label="Supporting quotation (optional)"

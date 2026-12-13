@@ -8,11 +8,11 @@ export function AuthField({ label, id, className = "", ...props }: AuthFieldProp
   const inputId = id ?? props.name;
 
   return (
-    <label className="grid gap-2 text-sm font-semibold text-slate-100" htmlFor={inputId}>
+    <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 text-sm font-semibold" htmlFor={inputId}>
       {label}
       <input
         id={inputId}
-        className={`ui-control min-h-11 border-white/10 bg-slate-950/55 text-white placeholder:text-slate-500 focus:border-teal-300 focus:ring-teal-300/20 ${className}`}
+        className={`ui-control w-full min-w-0 max-w-full font-normal ${className}`}
         {...props}
       />
     </label>

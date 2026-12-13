@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { WorkspaceNotice, WorkspaceStatus } from "@/components/ui/WorkspaceQueue";
 import { getAdminFromCookie } from "@/lib/auth";
 import { departments, isDepartment, type StaffAccess } from "@/lib/auth/staff-access";
 import { getSupabase } from "@/lib/db";
@@ -33,24 +34,28 @@ export default async function TeamAccessPage({ searchParams }: { searchParams: P
   return (
     <AdminLayout title="Team access">
       <p className="text-sm text-muted">Assign Staff or Lead access to verified accounts for the five departments.</p>
-      {result === "saved" && <p role="status" className="ui-panel p-4 text-sm">Department access saved.</p>}
-      {result === "error" && <p role="alert" className="ui-panel p-4 text-sm text-red-800">Access could not be saved. Confirm the staff account is active and verified.</p>}
+      {result === "saved" && <WorkspaceNotice>Department access saved.</WorkspaceNotice>}
+      {result === "error" && <WorkspaceNotice error>Access could not be saved. Confirm the staff account is active and verified.</WorkspaceNotice>}
+      {roster.length === 0 && <Card><p className="text-sm text-muted">No team accounts found.</p></Card>}
       {roster.map((member) => (
         <Card key={member.id} className="grid gap-3">
           <div>
-            <h2 className="font-semibold">{member.name}{member.access?.master ? " · Master Admin" : ""}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-semibold">{member.name}</h2>
+              {member.access?.master && <WorkspaceStatus>Master Admin</WorkspaceStatus>}
+            </div>
             <p className="break-all text-sm text-muted">{member.email}</p>
           </div>
           {!member.access && <p className="text-sm text-muted">This staff account is unverified or inactive.</p>}
           {member.access && Object.entries(departments).map(([key, label]) => {
             if (!isDepartment(key)) return null;
             return (
-              <form key={key} action={saveAccess} className="flex flex-wrap items-end gap-2 border-t border-line pt-2">
+              <form key={key} action={saveAccess} className="workspace-owner">
                 <input type="hidden" name="member" value={member.id} />
                 <input type="hidden" name="department" value={key} />
-                <label className="grid min-w-48 gap-1 text-sm font-semibold">
+                <label className="grid w-full max-w-xs gap-1 text-sm font-semibold">
                   {label}
-                  <select name="level" defaultValue={member.access?.departments[key] ?? "none"} className="min-h-11 rounded-md border border-line bg-white px-3">
+                  <select name="level" defaultValue={member.access?.departments[key] ?? "none"} className="ui-control w-full">
                     <option value="none">No access</option>
                     <option value="staff">Staff</option>
                     <option value="lead">Lead</option>

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Header } from "@/components/ui/Header";
+import { StickyNavbar } from "@/components/landing/StickyNavbar";
 import { FooterSection } from "@/components/landing/FooterSection";
+import styles from "@/components/landing/PublicShell.module.css";
 import {
   ShieldCheck,
   Building2,
@@ -40,212 +41,163 @@ const industrialClusters = [{name:"Bilaspur",hubs:"Sirgitti & Tifra",specialty:"
 
 export default function AboutPage() {
   return (
-    <div className="bg-slate-50 min-h-screen">
-      <Header />
+    <div className={styles.page}>
+      <StickyNavbar />
+      <main className={styles.container}>
+        <section className={styles.hero}>
+          <div className="grid max-w-3xl gap-5">
+            <p className={styles.eyebrow}>The RKISPro Operating System</p>
+            <h1 className={styles.title}>Engineered for Trust. Built for Shop Floors.</h1>
 
-      {/* Hero Section - Executive Navy Anchor */}
-      <section
-        className="relative overflow-hidden pt-16 pb-20 sm:pt-20 sm:pb-24 border-b border-slate-800 text-white"
-        style={{
-          background: "linear-gradient(180deg, #07131F 0%, #0B1D2F 60%, #0E243A 100%)",
-        }}
-      >
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          aria-hidden="true"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,196,204,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(0,196,204,0.6) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-
-        <div className="page-shell relative z-10">
-          <div className="max-w-3xl grid gap-5">
-            <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-teal-400 animate-pulse" />
-              <span className="text-xs font-black uppercase tracking-[0.2em] text-teal-400">
-                The RKISPro Operating System
-              </span>
-            </div>
-
-            <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Engineered for Trust.{" "}
-              <span className="text-teal-400">Built for Shop Floors.</span>
-            </h1>
-
-            <p className="text-base sm:text-lg leading-relaxed text-slate-300">
+            <p className="text-base sm:text-lg leading-relaxed text-[var(--ui-paper-muted)]">
               RKISPro is India&apos;s managed B2B industrial procurement marketplace. We replace unvetted phone directories, blind advance transfers, and scrap disputes with audited factory matching, agreed payment milestones and three physical quality gates.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link href="/customer/request/new" className="btn-primary gap-2 text-sm font-bold px-6 py-3">
+              <Link href="/customer/request/new" className="btn-primary">
                 <span>Post Requirement (RFQ)</span>
                 <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/customer/vendors"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 hover:border-slate-600"
+                className="btn-secondary"
               >
-                <Factory className="size-4 text-teal-400" />
+                <Factory className="size-4 text-[var(--ui-forest)]" />
                 <span>Browse Audited Workshops</span>
               </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Why We Built RKISPro: The Problem vs Solution */}
-      <section className="page-shell py-16 sm:py-20 border-b border-slate-200">
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-teal-600" />
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">
-              The Procurement Problem
+        <section className={styles.section}>
+          <div className="max-w-3xl">
+            <p className={styles.eyebrow}>The Procurement Problem</p>
+            <h2 className={styles.heading}>
+              Why Traditional B2B Directories Fail Indian Factories
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-[var(--ui-paper-muted)] leading-relaxed">
+              Open directories are lead brokers that prioritize whoever pays for top ad banners. Engineering procurement requires technical verification, drawing confidentiality, and payment security.
             </p>
           </div>
-          <h2 className="font-display mt-3 text-3xl font-extrabold text-slate-900 sm:text-4xl">
-            Why Traditional B2B Directories Fail Indian Factories
-          </h2>
-          <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
-            Open directories are lead brokers that prioritize whoever pays for top ad banners. Engineering procurement requires technical verification, drawing confidentiality, and payment security.
-          </p>
-        </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {comparisonPillars.map((pillar, idx) => {
-            const Icon = pillar.icon;
-            return (
-              <div
-                key={idx}
-                className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                    <span className="text-xs font-bold font-mono text-slate-400 uppercase">
-                      Pillar 0{idx + 1}
-                    </span>
-                    <div className="flex size-9 items-center justify-center rounded-lg bg-teal-50 border border-teal-100 text-teal-600">
-                      <Icon className="size-4" />
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {comparisonPillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.problem}
+                  className={styles.panel + " p-5 sm:p-6"}
+                >
+                  <div>
+                    <div className="border-b border-[var(--ui-paper-line)] pb-4">
+                      <div className="flex size-9 items-center justify-center rounded-lg bg-[var(--ui-forest-soft)] border border-[var(--ui-paper-line)] text-[var(--ui-forest)]">
+                        <Icon className="size-4" />
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="mt-4 flex items-start gap-3">
-                    <div className="rounded-full bg-rose-50 p-1 text-rose-600 shrink-0 mt-0.5 border border-rose-100">
-                      <AlertTriangle className="size-3.5" />
+                    <div className="mt-4 flex items-start gap-3">
+                      <div className="rounded-full bg-rose-50 p-1 text-rose-600 shrink-0 mt-0.5 border border-rose-100">
+                        <AlertTriangle className="size-3.5" />
+                      </div>
+                      <p className="text-sm text-[var(--ui-paper-muted)] leading-relaxed">
+                        <strong className="text-rose-700 block mb-0.5 font-semibold">Traditional Directory:</strong>
+                        {pillar.problem}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      <strong className="text-rose-700 block mb-0.5 font-semibold">Traditional Directory:</strong>
-                      {pillar.problem}
-                    </p>
-                  </div>
 
-                  <div className="mt-4 flex items-start gap-3 pt-3 border-t border-slate-100">
-                    <div className="rounded-full bg-teal-50 p-1 text-teal-600 shrink-0 mt-0.5 border border-teal-100">
-                      <CheckCircle2 className="size-3.5" />
+                    <div className="mt-4 flex items-start gap-3 pt-3 border-t border-[var(--ui-paper-line)]">
+                      <div className="rounded-full bg-[var(--ui-forest-soft)] p-1 text-[var(--ui-forest)] shrink-0 mt-0.5 border border-[var(--ui-paper-line)]">
+                        <CheckCircle2 className="size-3.5" />
+                      </div>
+                      <p className="text-sm text-[var(--ui-paper-ink)] leading-relaxed">
+                        <strong className="text-[var(--ui-forest)] block mb-0.5 font-semibold">RKISPro Operating Standard:</strong>
+                        {pillar.solution}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-800 leading-relaxed">
-                      <strong className="text-teal-700 block mb-0.5 font-semibold">RKISPro Operating Standard:</strong>
-                      {pillar.solution}
-                    </p>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        </section>
 
-      {/* Industrial Footprint & Clusters */}
-      <section className="page-shell py-16 sm:py-20 border-b border-slate-200">
-        <div className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-slate-200">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-teal-600" />
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-teal-700">
-                Industrial Footprint
+        <section className={styles.section}>
+          <div className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-[var(--ui-paper-line)]">
+            <div>
+              <p className={styles.eyebrow}>Industrial Footprint</p>
+              <h2 className={styles.heading}>
+                A focused launch corridor for industrial work
+              </h2>
+              <p className="mt-2 text-sm text-[var(--ui-paper-muted)]">
+                We are starting with the Bilaspur and Raipur industrial belts, then expanding only after the local operating model is proven.
               </p>
             </div>
-            <h2 className="font-display mt-3 text-3xl font-extrabold text-slate-900 sm:text-4xl">
-              A focused launch corridor for industrial work
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              We are starting with the Bilaspur and Raipur industrial belts, then expanding only after the local operating model is proven.
-            </p>
-          </div>
 
-          <Link
-            href="/customer/vendors"
-            className="inline-flex items-center gap-2 rounded-xl border border-teal-600 bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-700 transition hover:bg-teal-600 hover:text-white"
-          >
-            <MapPin className="size-4 text-teal-600" />
-            <span>Search Workshops by City Cluster</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
-
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {industrialClusters.map((cluster) => (
-            <div
-              key={cluster.name}
-              className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-teal-500/50 hover:shadow-md"
+            <Link
+              href="/customer/vendors"
+              className="btn-secondary"
             >
-              <div className="flex items-center gap-2 text-teal-700 text-xs font-bold">
-                <MapPin className="size-3.5" />
-                <span>{cluster.name}</span>
+              <MapPin className="size-4 text-[var(--ui-forest)]" />
+              <span>Search Workshops by City Cluster</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {industrialClusters.map((cluster) => (
+              <div
+                key={cluster.name}
+                className={styles.panel + " p-5"}
+              >
+                <div className="flex items-center gap-2 text-[var(--ui-forest)] text-xs font-bold">
+                  <MapPin className="size-3.5" />
+                  <span>{cluster.name}</span>
+                </div>
+                <p className="mt-2 text-sm font-bold text-[var(--ui-paper-ink)]">
+                  {cluster.hubs}
+                </p>
+                <p className="mt-2 text-sm text-[var(--ui-paper-muted)] leading-relaxed border-t border-[var(--ui-paper-line)] pt-2">
+                  {cluster.specialty}
+                </p>
               </div>
-              <p className="mt-2 text-sm font-bold text-slate-900">
-                {cluster.hubs}
-              </p>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
-                {cluster.specialty}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3-Gate Quality Commitment */}
-      <section className="page-shell py-16 sm:py-20">
-        <div
-          className="rounded-3xl p-8 sm:p-12 shadow-xl text-white"
-          style={{
-            background: "linear-gradient(135deg, #07131F 0%, #0B1D2F 50%, #0F2A3F 100%)",
-            border: "1px solid rgba(13,148,136,0.3)",
-          }}
-        >
-          <div className="max-w-2xl">
-            <span className="text-xs font-black uppercase tracking-[0.2em] text-teal-400">
-              Quality Commitment
-            </span>
-            <h2 className="font-display mt-3 text-2xl sm:text-3xl font-extrabold text-white">
-              Every work order follows a visible quality path
-            </h2>
-            <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-              When you post an industrial requirement, the RKISPro operations desk reviews tolerances, clarifies material specifications, coordinates workshop evidence and records quality sign-offs before the next payment decision.
-            </p>
+            ))}
           </div>
+        </section>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
-              <span className="font-mono text-xs font-bold text-teal-400">Gate 01</span>
-              <h3 className="mt-2 text-sm font-bold text-white">Raw Material MTC</h3>
-              <p className="mt-1 text-xs text-slate-300">Traceability to primary mill heat numbers.</p>
+        <section className={styles.section}>
+          <div className="bg-[var(--ui-forest-soft)] p-5 sm:p-8">
+            <div className="max-w-2xl">
+              <span className={styles.eyebrow}>
+                Quality Commitment
+              </span>
+              <h2 className={styles.heading}>
+                Every work order follows a visible quality path
+              </h2>
+              <p className="mt-3 text-sm text-[var(--ui-paper-muted)] leading-relaxed">
+                When you post an industrial requirement, the RKISPro operations desk reviews tolerances, clarifies material specifications, coordinates workshop evidence and records quality sign-offs before the next payment decision.
+              </p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
-              <span className="font-mono text-xs font-bold text-teal-400">Gate 02</span>
-              <h3 className="mt-2 text-sm font-bold text-white">Weld and fit-up</h3>
-              <p className="mt-1 text-xs text-slate-300">Review visible joints and fit-up before primer or paint.</p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-slate-900/60 p-4">
-              <span className="font-mono text-xs font-bold text-teal-400">Gate 03</span>
-              <h3 className="mt-2 text-sm font-bold text-white">Final dimensional release</h3>
-              <p className="mt-1 text-xs text-slate-300">Record finished measurements and dispatch evidence.</p>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              <div className={styles.panel + " p-4"}>
+                <span className="font-mono text-xs font-bold text-[var(--ui-forest)]">Gate 01</span>
+                <h3 className="mt-2 text-sm font-bold text-[var(--ui-paper-ink)]">Raw Material MTC</h3>
+                <p className="mt-1 text-xs text-[var(--ui-paper-muted)]">Traceability to primary mill heat numbers.</p>
+              </div>
+              <div className={styles.panel + " p-4"}>
+                <span className="font-mono text-xs font-bold text-[var(--ui-forest)]">Gate 02</span>
+                <h3 className="mt-2 text-sm font-bold text-[var(--ui-paper-ink)]">Weld and fit-up</h3>
+                <p className="mt-1 text-xs text-[var(--ui-paper-muted)]">Review visible joints and fit-up before primer or paint.</p>
+              </div>
+              <div className={styles.panel + " p-4"}>
+                <span className="font-mono text-xs font-bold text-[var(--ui-forest)]">Gate 03</span>
+                <h3 className="mt-2 text-sm font-bold text-[var(--ui-paper-ink)]">Final dimensional release</h3>
+                <p className="mt-1 text-xs text-[var(--ui-paper-muted)]">Record finished measurements and dispatch evidence.</p>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-
+        </section>
+      </main>
       <FooterSection />
     </div>
   );

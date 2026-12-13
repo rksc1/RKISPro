@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PortalShell } from "@/components/layout/PortalShell";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { WorkQueueRow, WorkSummary, WorkspaceNotice, WorkspaceStatus, workspaceOwner } from "@/components/ui/WorkspaceQueue";
 import { getStaffFromCookie } from "@/lib/auth";
 import { staffWorkspaceLinks } from "@/lib/auth/staff-access";
 import { getSupabase } from "@/lib/db";
@@ -23,8 +24,9 @@ type Detail = Item & {
 };
 type Member = { id: string; name: string };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const selectors = "min-h-11 max-w-full rounded-lg border border-line bg-white px-3";
+const selectors = "ui-control w-full";
 const payoutStatus = { submitted: "Awaiting approval", approved: "Approved for bank processing", rejected: "Closed without recording", recorded: "Transfer recorded" };
+const payoutTones = { submitted: "attention", approved: "attention", rejected: "blocked", recorded: "complete" } as const;
 const directions: Record<string,string> = { customer_to_platform: "Buyer receipt", platform_to_vendor: "Workshop payout", customer_to_vendor: "Direct buyer payment" };
 const rupees = (value: number | null) => value === null ? "—" : Number(value).toLocaleString("en-IN",{ style:"currency",currency:"INR" });
 const words = (value: string) => value.replaceAll("_"," ");
@@ -115,6 +117,7 @@ function Payouts({ detail,context,lead,actor }: { detail:Detail; context:FormCon
     {detail.status === "cancelled" ? <p className="text-sm text-muted">This project is cancelled. New payouts are blocked.</p> :
       releases.length > 0 ? <form action={updateFinance} className="grid gap-3 border-y border-line py-3">
         <Fields context={context} action="submit" />
+        <h3 className="font-semibold">Prepare a payout request</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid min-w-0 gap-1 text-sm font-semibold">Release and remaining limit
             <select name="related" className={selectors} required defaultValue="">
@@ -136,12 +139,16 @@ function Payouts({ detail,context,lead,actor }: { detail:Detail; context:FormCon
     {detail.requests.length === 0 && <p className="text-sm text-muted">No payout requests yet.</p>}
     {detail.requests.map((request) => (
       <section key={request.id} className="grid gap-2 rounded-lg border border-line p-3 text-sm">
-        <h3 className="font-semibold">{rupees(request.amount)} · {payoutStatus[request.status]}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold tabular-nums">{rupees(request.amount)}</h3>
+          <WorkspaceStatus tone={payoutTones[request.status]}>{payoutStatus[request.status]}</WorkspaceStatus>
+        </div>
         <p className="break-words text-muted">Prepared by {request.preparer}{request.reviewer ? ` · Reviewed by ${request.reviewer}` : ""} · Release {request.release_id.slice(0,8)}</p>
         <p className="whitespace-pre-wrap break-words">{request.preparation_note}</p>
         {request.review_note && <p className="whitespace-pre-wrap break-words text-muted">{request.review_note}</p>}
         {lead && request.prepared_by !== actor && request.status === "submitted" && <form action={updateFinance} className="grid gap-2">
           <Fields context={context} related={request.id} />
+          <h4 className="font-semibold">Review the payout request</h4>
           <label className="grid gap-1 text-sm font-semibold">Review note
             <textarea className="rounded-lg border border-line p-2" name="note" rows={2} maxLength={1000} required />
           </label>
@@ -153,6 +160,7 @@ function Payouts({ detail,context,lead,actor }: { detail:Detail; context:FormCon
         {lead && request.prepared_by !== actor && request.status === "approved" && <>
           {detail.status !== "cancelled" && <form action={updateFinance} className="grid gap-2">
             <Fields context={context} action="record" related={request.id} />
+            <h4 className="font-semibold">Record a completed bank transfer</h4>
             <label className="grid gap-1 text-sm font-semibold">Completed transfer UTR
               <input name="ref" minLength={3} maxLength={120} required className={selectors} />
             </label>
@@ -204,24 +212,32 @@ export default async function FinanceWorkspace({ searchParams }: {
   const team = (roster?.data ?? []) as unknown as Member[];
   const href = (view:string,n=1) => `/admin/finance/workspace?queue=${view}&page=${n}`;
   const context = { target:target ?? "",queue,page,ledger };
-  return <PortalShell title="Finance workspace" sidebarTitle="RKISPro Staff" role="admin" userId={actor}
+  const summary = (item: Item) => ({
+    owner: workspaceOwner(item.assigned_to, actor, team),
+    status: <WorkspaceStatus tone={item.status === "cancelled" ? "blocked" : item.operations_request ? "attention" : "neutral"}><span className="capitalize">{words(item.status)}</span></WorkspaceStatus>,
+    nextAction: item.operations_request ? "Review the Operations follow-up" :
+      queue === "payouts" ? "Review payout status and release limits" :
+      queue === "reconcile" ? "Match posted entries to evidence" : "Review balances and ledger activity",
+  });
+  return <PortalShell title="Finance workspace" sidebarTitle={staff.access.master ? "Master Admin" : "RKISPro Staff"} role="admin" userId={actor}
     showNotifications={staff.access.master} links={staffWorkspaceLinks(staff.access)}>
-    <nav aria-label="Finance queues" className="flex flex-wrap gap-2">
+    <nav aria-label="Finance queues" className="workspace-filters">
       {Object.entries(queues).filter(([key])=>allowed(key)).map(([key,label]) => (
-        <Link key={key} href={href(key)} aria-current={!target && key === queue ? "page" : undefined}
-          className="rounded-lg border border-line bg-white px-3 py-2 text-sm aria-[current]:border-brand aria-[current]:bg-teal-50 aria-[current]:font-semibold">{label}</Link>
+        <Link key={key} href={href(key)} aria-current={key === queue ? "page" : undefined}
+          className="workspace-filter">{label}</Link>
       ))}
     </nav>
-    {params.result === "saved" && <p role="status" className="ui-panel p-4 text-sm">Finance update saved.</p>}
-    {params.result === "error" && <p role="alert" className="ui-panel p-4 text-sm text-red-800">The update could not be saved. Check ownership, approval status, remaining release limits, and transaction references.</p>}
+    {params.result === "saved" && <WorkspaceNotice>Finance update saved.</WorkspaceNotice>}
+    {params.result === "error" && <WorkspaceNotice error>The update could not be saved. Check ownership, approval status, remaining release limits, and transaction references.</WorkspaceNotice>}
     {!target ? <Card className="grid gap-3">
       <h2 className="font-bold">{queues[queue]}</h2>
       {items.length === 0 && <p className="text-sm text-muted">No projects in this queue.</p>}
       {items.slice(0,30).map((item) => (
-        <Link key={item.id} href={`${href(queue,page)}&item=${item.id}`} className="flex flex-wrap justify-between gap-2 rounded-lg border border-line p-3 hover:border-brand">
-          <span className="break-words font-semibold">{item.title}<small className="mt-1 block font-normal text-muted">{words(item.status)}{item.operations_request ? " · Operations follow-up" : ""}</small></span>
-          <span className="text-sm text-brand-dark">{item.assigned_to === actor ? "Assigned to you" : team.find((member)=>member.id===item.assigned_to)?.name ?? (item.assigned_to ? "Assigned" : "Unassigned")}</span>
-        </Link>
+        <WorkQueueRow key={item.id} href={`${href(queue,page)}&item=${item.id}`}
+              title={item.title}
+              context={item.operations_request ? "Operations follow-up requested" : null}
+              {...summary(item)}
+            />
       ))}
       <nav aria-label="Finance projects pages" className="flex gap-2">
         {page > 1 && <Button href={href(queue,page-1)} variant="secondary">Previous</Button>}
@@ -234,13 +250,14 @@ export default async function FinanceWorkspace({ searchParams }: {
       </div>
       <Card className="grid gap-3">
         <h2 className="break-words text-xl font-bold">{detail.title}</h2>
+        <WorkSummary {...summary(detail)} />
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           {([["Buyer receipts",detail.total_received],["Buyer balance",detail.pending_customer_balance],
             ["Workshop paid",detail.vendor_paid],["Workshop payable",detail.pending_vendor_payout]] as const).map(([label,value]) => (
-            <div key={label} className="rounded-lg border border-line p-3"><dt className="font-semibold">{label}</dt><dd>{rupees(value)}</dd></div>
+            <div key={label} className="rounded-lg border border-line p-3"><dt className="font-semibold">{label}</dt><dd className="tabular-nums">{rupees(value)}</dd></div>
           ))}
         </dl>
-        {lead && <form action={updateFinance} className="flex flex-wrap items-end gap-2 border-t border-line pt-3">
+        {lead && <form action={updateFinance} className="workspace-owner">
           <Fields context={context} action="assign" />
           <label className="grid gap-1 text-sm font-semibold">Finance owner
             <select name="related" className={selectors} defaultValue={detail.assigned_to ?? "none"}>

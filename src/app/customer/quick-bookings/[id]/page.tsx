@@ -37,7 +37,7 @@ export default async function CustomerQuickBookingDetailPage({ params }: { param
         <div className="flex items-center justify-between">
           <Link
             href="/customer/quick-bookings"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-600 transition"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[var(--ui-forest)] transition"
           >
             <ArrowLeft className="size-4" />
             <span>Back to My Service Bookings</span>
@@ -62,7 +62,7 @@ export default async function CustomerQuickBookingDetailPage({ params }: { param
           {/* Dispatch Assignment & Field Communication */}
           <Card>
             <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-lg bg-teal-600 text-white shadow-2xs">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-[var(--ui-forest)] text-white shadow-2xs">
                 <UserCheck className="size-4" />
               </div>
               <h2 className="text-base font-bold text-slate-900">Technician Dispatch & Communication</h2>
@@ -70,20 +70,20 @@ export default async function CustomerQuickBookingDetailPage({ params }: { param
 
             <div className="mt-4 grid gap-3 text-sm">
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-500 text-xs">Contractor Company</span>
+                <span className="text-[var(--ui-paper-muted)] text-xs">Contractor Company</span>
                 <span className="font-semibold text-slate-900">{booking.vendor?.companyName ?? "Under Dispatching"}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-500 text-xs">Assigned Technician</span>
+                <span className="text-[var(--ui-paper-muted)] text-xs">Assigned Technician</span>
                 <span className="font-semibold text-slate-900">{technicianName ?? "Matching nearest technician"}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-500 text-xs">Technician Contact</span>
+                <span className="text-[var(--ui-paper-muted)] text-xs">Technician Contact</span>
                 <span className="font-semibold text-slate-900">{technicianPhone ?? "Will appear upon assignment"}</span>
               </div>
               {booking.adminNotes && (
                 <div className="py-1.5">
-                  <span className="text-slate-500 text-xs block mb-1">Dispatch Coordinator Notes:</span>
+                  <span className="text-[var(--ui-paper-muted)] text-xs block mb-1">Dispatch Coordinator Notes:</span>
                   <p className="rounded-xl bg-slate-50 p-2.5 text-xs text-slate-700">{booking.adminNotes}</p>
                 </div>
               )}
@@ -108,8 +108,8 @@ export default async function CustomerQuickBookingDetailPage({ params }: { param
                 />
               </div>
             ) : (
-              <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-4 text-xs text-slate-500">
-                <Clock className="size-4 text-teal-600 inline mr-1.5" />
+              <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-4 text-xs text-[var(--ui-paper-muted)]">
+                <Clock className="size-4 text-[var(--ui-forest)] inline mr-1.5" />
                 Our dispatch desk is assigning the closest verified specialist in your cluster. Direct contact details will appear here as soon as assigned.
               </div>
             )}
@@ -131,23 +131,23 @@ export default async function CustomerQuickBookingDetailPage({ params }: { param
                         ? "border-teal-600 bg-teal-50/40 text-slate-900 ring-1 ring-teal-600/30 font-bold"
                         : isPassed
                         ? "border-slate-200 bg-slate-50/70 text-slate-800"
-                        : "border-slate-100 bg-white text-slate-400 opacity-60"
+                        : "border-slate-100 bg-white text-[var(--ui-paper-muted)] opacity-60"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <span
                         className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${
-                          isPassed ? "bg-teal-600 text-white" : "bg-slate-200 text-slate-600"
+                          isPassed ? "bg-[var(--ui-forest)] text-white" : "bg-slate-200 text-slate-600"
                         }`}
                       >
                         {idx + 1}
                       </span>
                       <div>
                         <span className="text-xs font-bold block">{step.label}</span>
-                        <span className="text-[11px] font-normal text-slate-500">{step.desc}</span>
+                        <span className="text-[11px] font-normal text-[var(--ui-paper-muted)]">{step.desc}</span>
                       </div>
                     </div>
-                    {isPassed && <CheckCircle2 className="size-4 text-teal-600 shrink-0" />}
+                    {isPassed && <CheckCircle2 className="size-4 text-[var(--ui-forest)] shrink-0" />}
                   </div>
                 );
               })}

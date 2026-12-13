@@ -161,15 +161,15 @@ export default async function VendorDashboardPage() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 group-hover:text-teal-700 transition-colors">
+                <span className="text-xs font-semibold text-[var(--ui-paper-muted)] group-hover:text-teal-700 transition-colors">
                   {card.label}
                 </span>
-                <Icon className={`size-4 ${card.highlight ? "text-amber-600" : "text-slate-400"}`} />
+                <Icon className={`size-4 ${card.highlight ? "text-amber-600" : "text-[var(--ui-paper-muted)]"}`} />
               </div>
               <strong className="mt-2 block text-xl sm:text-2xl font-black text-slate-900">
                 {card.value}
               </strong>
-              <p className="mt-1 text-[11px] text-slate-400 line-clamp-1">{card.note}</p>
+              <p className="mt-1 text-xs text-[var(--ui-paper-muted)] line-clamp-1">{card.note}</p>
             </Link>
           );
         })}
@@ -181,7 +181,7 @@ export default async function VendorDashboardPage() {
             <p className="ui-eyebrow">Workshop operations</p>
             <h2 id="vendor-queue-title" className="mt-1 text-lg font-bold text-slate-900">Keep your shop floor ready</h2>
           </div>
-          <span className="text-xs text-slate-500">Complete the next action before taking on more work.</span>
+          <span className="text-xs text-[var(--ui-paper-muted)]">Complete the next action before taking on more work.</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <Link href="/vendor/rfqs" className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 transition hover:border-amber-400">
@@ -190,11 +190,11 @@ export default async function VendorDashboardPage() {
           </Link>
           <Link href="/vendor/dashboard#profile" className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 transition hover:border-teal-400 hover:bg-white">
             <span className="text-xs font-bold text-slate-800">Keep profile current</span>
-            <span className="mt-1 block text-xs text-slate-500">Maintain capability, machine and audit information.</span>
+            <span className="mt-1 block text-xs text-[var(--ui-paper-muted)]">Maintain capability, machine and audit information.</span>
           </Link>
           <Link href="/vendor/finance" className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 transition hover:border-teal-400 hover:bg-white">
             <span className="text-xs font-bold text-slate-800">Check payout records</span>
-            <span className="mt-1 block text-xs text-slate-500">Review approved milestone evidence and transfers.</span>
+            <span className="mt-1 block text-xs text-[var(--ui-paper-muted)]">Review approved milestone evidence and transfers.</span>
           </Link>
         </div>
       </section>
@@ -210,7 +210,7 @@ export default async function VendorDashboardPage() {
                   Action Required: Assigned RFQs Awaiting Your Quote ({pendingQuotes.length})
                 </h2>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[var(--ui-paper-muted)] mt-0.5">
                 These drawings have been curated and matched specifically to your machine capacity.
               </p>
             </div>
@@ -233,7 +233,7 @@ export default async function VendorDashboardPage() {
                   <h3 className="font-bold text-slate-900 text-sm">
                     {item.request.projectTitle}
                   </h3>
-                  <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
+                  <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-[var(--ui-paper-muted)]">
                     <span>{item.request.serviceType}</span>
                     <span aria-hidden="true">·</span>
                     <span>Material: <strong>{item.request.materialType}</strong></span>
@@ -249,13 +249,13 @@ export default async function VendorDashboardPage() {
                 <div className="flex items-center gap-2">
                   {item.request.drawingUrls?.length > 0 && (
                     <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                      <FileText className="size-3.5 text-slate-500" />
+                      <FileText className="size-3.5 text-[var(--ui-paper-muted)]" />
                       {item.request.drawingUrls.length} File(s)
                     </span>
                   )}
                   <Link
                     href={`/vendor/rfqs/${item.id}/quote`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-teal-700"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ui-forest)] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[var(--ui-forest-hover)]"
                   >
                     <span>Submit Quote</span>
                     <ArrowRight className="size-3" />
@@ -275,13 +275,13 @@ export default async function VendorDashboardPage() {
               <h2 className="text-base font-bold text-slate-900">
                 Active Manufacturing Orders on Shop Floor
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--ui-paper-muted)]">
                 Execute production, upload MTC/dimensional inspection reports, and trigger milestone releases.
               </p>
             </div>
             <Link
               href="/vendor/projects"
-              className="text-xs font-bold text-teal-600 hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-[var(--ui-forest)] hover:underline flex items-center gap-1"
             >
               <span>All Projects</span>
               <ArrowRight className="size-3" />
@@ -296,14 +296,14 @@ export default async function VendorDashboardPage() {
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                    <span className="font-mono text-xs font-bold text-[var(--ui-forest)] bg-[var(--ui-forest-soft)] px-2 py-0.5 rounded border border-[var(--ui-paper-line)]">
                       {project.id.slice(0, 8)}
                     </span>
                     <h3 className="font-bold text-slate-900 text-sm">
                       {project.request?.projectTitle || "Custom Production Work Order"}
                     </h3>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
+                  <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-[var(--ui-paper-muted)]">
                     <span>Buyer: <strong>{project.customer?.companyName || "Industrial Client"}</strong></span>
                     <span aria-hidden="true">·</span>
                     <span>Contract Value: <strong>₹{Number(project.projectValue || 0).toLocaleString("en-IN")}</strong></span>
@@ -325,7 +325,7 @@ export default async function VendorDashboardPage() {
                   </Link>
                   <Link
                     href={`/vendor/projects/${project.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-700"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ui-forest)] px-3 py-1.5 text-xs font-bold text-white hover:bg-[var(--ui-forest-hover)]"
                   >
                     <span>Update Milestones</span>
                     <ArrowRight className="size-3" />
@@ -345,7 +345,7 @@ export default async function VendorDashboardPage() {
               <h2 id="profile" className="text-base font-bold text-slate-900">
                 Workshop Profile
               </h2>
-              <p className="text-xs text-slate-500">Primary legal entity and facility specs.</p>
+              <p className="text-xs text-[var(--ui-paper-muted)]">Primary legal entity and facility specs.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {vendor ? <VendorTypeBadge type={vendor.vendorType} /> : null}
@@ -355,42 +355,42 @@ export default async function VendorDashboardPage() {
 
           <div className="mt-3.5 grid gap-2.5 text-xs sm:grid-cols-2 text-slate-600">
             <div>
-              <span className="text-slate-400 block">Registered Entity:</span>
+              <span className="text-[var(--ui-paper-muted)] block">Registered Entity:</span>
               <strong className="text-slate-900 text-sm">
                 {vendor?.vendorType === "individual" ? vendor.fullName : vendor?.companyName}
               </strong>
             </div>
             <div>
-              <span className="text-slate-400 block">Managing Partner / Owner:</span>
+              <span className="text-[var(--ui-paper-muted)] block">Managing Partner / Owner:</span>
               <strong className="text-slate-900">{vendor?.ownerName}</strong>
             </div>
             <div>
-              <span className="text-slate-400 block">GSTIN:</span>
+              <span className="text-[var(--ui-paper-muted)] block">GSTIN:</span>
               <span className="font-mono text-slate-900 font-bold">{vendor?.gstNumber || "Unregistered"}</span>
             </div>
             <div>
-              <span className="text-slate-400 block">Industrial Cluster:</span>
+              <span className="text-[var(--ui-paper-muted)] block">Industrial Cluster:</span>
               <span className="text-slate-900 font-medium">
                 {vendor?.city ?? vendor?.location}, {vendor?.state ?? "India"}
               </span>
             </div>
             <div>
-              <span className="text-slate-400 block">Shop Floor Workforce:</span>
+              <span className="text-[var(--ui-paper-muted)] block">Shop Floor Workforce:</span>
               <span className="text-slate-900 font-medium">{vendor?.workerCount || "N/A"} Machine Operators</span>
             </div>
             <div>
-              <span className="text-slate-400 block">Industry Experience:</span>
+              <span className="text-[var(--ui-paper-muted)] block">Industry Experience:</span>
               <span className="text-slate-900 font-medium">{vendor?.experienceYears || "0"} Years in Precision Fab</span>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-100 grid gap-2 text-xs">
             <div>
-              <span className="text-slate-400 block">Approved Service Categories:</span>
+              <span className="text-[var(--ui-paper-muted)] block">Approved Service Categories:</span>
               <span className="text-slate-800 font-semibold">{vendor?.services || "Under Review"}</span>
             </div>
             <div>
-              <span className="text-slate-400 block">Machinery &amp; Bed Travels:</span>
+              <span className="text-[var(--ui-paper-muted)] block">Machinery &amp; Bed Travels:</span>
               <span className="text-slate-800 font-semibold">{vendor?.machinery || "No machinery listed"}</span>
             </div>
           </div>

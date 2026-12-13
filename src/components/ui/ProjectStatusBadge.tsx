@@ -1,7 +1,7 @@
 import type { ProjectStatus } from "@/types/auth";
 
 const classes: Record<ProjectStatus, string> = {
-  awarded: "bg-teal-100 text-teal-800",
+  awarded: "bg-[var(--ui-forest-soft)] text-[var(--ui-forest)]",
   in_progress: "bg-amber-100 text-amber-800",
   on_hold: "bg-slate-200 text-slate-700",
   completed: "bg-emerald-100 text-emerald-800",
@@ -10,8 +10,8 @@ const classes: Record<ProjectStatus, string> = {
 
 export function ProjectStatusBadge({ status }: { status: ProjectStatus }) {
   return (
-    <span className={`inline-flex w-max items-center rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${classes[status]}`}>
-      {status.replace("_", " ")}
+    <span className={`status-chip ${classes[status]}`}>
+      {status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ")}
     </span>
   );
 }

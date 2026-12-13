@@ -12,32 +12,36 @@ export function ForgotPasswordForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loading) return;
     setLoading(true);
     setMessage(null);
     setError(null);
 
-    const response = await fetch("/api/auth/forgot-password", {
-      body: new FormData(event.currentTarget),
-      method: "POST"
-    });
-    const payload = await response.json().catch(() => null);
-
-    if (response.ok) {
-      setMessage(payload?.message ?? "Password reset email sent.");
-    } else {
-      setError(payload?.error ?? "Unable to send reset email.");
+    try {
+      const response = await fetch("/api/auth/forgot-password", {
+        body: new FormData(event.currentTarget),
+        method: "POST"
+      });
+      const payload = await response.json().catch(() => null);
+      if (response.ok) {
+        setMessage(payload?.message ?? "Password reset email sent.");
+      } else {
+        setError(payload?.error ?? "Unable to send reset email.");
+      }
+    } catch {
+      setError("Could not reach RKISPro. Check your connection and try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   return (
-    <form className="mt-6 grid gap-4 text-left" onSubmit={submit}>
+    <form className="mt-6 grid gap-4 text-left" action="/api/auth/forgot-password" method="post" onSubmit={submit} aria-busy={loading}>
       <AuthField label="Email" name="email" type="email" required />
-      {message ? <p className="rounded-2xl border border-teal-300/30 bg-teal-400/10 px-4 py-3 text-sm font-semibold text-teal-100">{message}</p> : null}
-      {error ? <p className="rounded-2xl border border-red-300/30 bg-red-400/10 px-4 py-3 text-sm font-semibold text-red-100">{error}</p> : null}
-      <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-teal-500 px-5 text-sm font-black text-white hover:bg-teal-400 disabled:opacity-70" disabled={loading} type="submit">
-        {loading ? <Loader2 className="size-4 animate-spin" /> : null}
+      {message ? <p role="status" className="ui-feedback-success">{message}</p> : null}
+      {error ? <p role="alert" className="ui-feedback-error">{error}</p> : null}
+      <button className="btn-primary" disabled={loading} type="submit">
+        {loading ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : null}
         Send reset email
       </button>
     </form>

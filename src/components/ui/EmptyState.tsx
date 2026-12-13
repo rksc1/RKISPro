@@ -1,19 +1,21 @@
 import { Card } from "@/components/ui/Card";
-import { LogoMark } from "@/components/ui/LogoMark";
+import type { ReactNode } from "react";
 
 export function EmptyState({
   title,
-  description
+  description,
+  action
 }: {
   title: string;
   description: string;
+  action?: ReactNode;
 }) {
   return (
     <Card>
-      <div className="grid place-items-center gap-3 py-10 text-center">
-        <LogoMark className="ring-1 ring-line" size="lg" />
-        <h2 className="text-xl font-black text-slate-950">{title}</h2>
-        <p className="max-w-xl text-sm leading-6 text-muted">{description}</p>
+      <div className="grid place-items-start gap-2 py-4 sm:py-6">
+        <h2 className="text-lg font-bold">{title}</h2>
+        <p className="max-w-prose text-sm leading-6 text-[var(--ui-paper-muted)]">{description}</p>
+        {action && <div className="mt-2">{action}</div>}
       </div>
     </Card>
   );

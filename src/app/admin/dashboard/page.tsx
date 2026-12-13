@@ -2,6 +2,7 @@ import { requireRole } from "@/lib/auth/require-role";
 import { getAssignedRfqs } from "@/services/admin-assignment-service";
 import Link from "next/link";
 import { AdminLayout } from "@/components/layout/AdminLayout";
+import { WorkQueueRow, WorkspaceStatus } from "@/components/ui/WorkspaceQueue";
 import { getAdminDashboardStats } from "@/services/admin-service";
 import {
   FileText,
@@ -111,19 +112,19 @@ export default async function AdminDashboardPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
             <span>Buying Entities</span>
-            <Users className="size-4 text-teal-600" />
+            <Users className="size-4 text-[var(--ui-forest)]" />
           </div>
           <p className="mt-2 text-2xl font-black text-slate-900">{stats.totalCustomers}</p>
-          <p className="mt-1 text-[11px] text-slate-400">Registered engineering clients</p>
+          <p className="mt-1 text-xs text-[var(--ui-paper-muted)]">Registered engineering clients</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
             <span>Approved Workshops</span>
-            <Building2 className="size-4 text-teal-700" />
+            <Building2 className="size-4 text-[var(--ui-forest)]" />
           </div>
           <p className="mt-2 text-2xl font-black text-slate-900">{stats.auditedVendors}</p>
-          <p className="mt-1 text-[11px] text-slate-400">Approved workshops in the network</p>
+          <p className="mt-1 text-xs text-[var(--ui-paper-muted)]">Approved workshops in the network</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -132,7 +133,7 @@ export default async function AdminDashboardPage() {
             <ShieldCheck className="size-4 text-amber-600" />
           </div>
           <p className="mt-2 text-2xl font-black text-amber-700">{stats.vendorVerificationQueue}</p>
-          <p className="mt-1 text-[11px] text-slate-400">Awaiting shop-floor inspection</p>
+          <p className="mt-1 text-xs text-[var(--ui-paper-muted)]">Awaiting shop-floor inspection</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -143,7 +144,7 @@ export default async function AdminDashboardPage() {
           <p className="mt-2 text-2xl font-black text-rose-700">
             {stats.projectRiskQueue}
           </p>
-          <Link href="/admin/projects?queue=overdue" className="mt-1 block text-xs font-semibold text-brand-dark underline">Review overdue projects</Link>
+          <Link href="/admin/projects?queue=overdue" className="mt-1 block text-xs font-semibold text-[var(--ui-forest)] underline">Review overdue projects</Link>
         </div>
       </div>
 
@@ -153,7 +154,7 @@ export default async function AdminDashboardPage() {
             <p className="ui-eyebrow">Team ownership</p>
             <h2 id="my-queue-title" className="mt-1 text-lg font-bold text-slate-900">My assigned RFQs</h2>
           </div>
-          <div className="flex flex-wrap gap-3 text-sm font-semibold text-brand-dark">
+          <div className="flex flex-wrap gap-3 text-sm font-semibold text-[var(--ui-forest)]">
             <Link href="/admin/requests?ownership=unassigned" className="underline">Unassigned RFQs</Link>
             <Link href="/admin/work?view=mine" className="underline">My other queues</Link>
           </div>
@@ -163,12 +164,12 @@ export default async function AdminDashboardPage() {
         ) : myAssignments.length === 0 ? (
           <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No RFQs are assigned to you.</p>
         ) : (
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2">
             {myAssignments.map((rfq) => (
-              <Link key={rfq.id} href={`/admin/requests/${rfq.id}`} className="rounded-lg border border-line p-3 hover:border-brand">
-                <span className="block break-words font-semibold">{rfq.project_title}</span>
-                <span className="text-sm text-muted">{rfq.status}</span>
-              </Link>
+              <WorkQueueRow key={rfq.id} href={`/admin/requests/${rfq.id}`} title={rfq.project_title}
+                owner="Assigned to you" status={<WorkspaceStatus><span className="capitalize">{rfq.status.replaceAll("_", " ")}</span></WorkspaceStatus>}
+                nextAction="Open RFQ and check the latest activity"
+              />
             ))}
           </div>
         )}
@@ -211,7 +212,7 @@ export default async function AdminDashboardPage() {
                   <p className="mt-1 text-xs text-slate-500 leading-relaxed">{card.note}</p>
                 </div>
 
-                <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-teal-600">
+                <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[var(--ui-forest)]">
                   <span>Open Operations Queue</span>
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
                 </div>
