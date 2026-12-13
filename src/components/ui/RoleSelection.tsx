@@ -1,15 +1,6 @@
-"use client";
-
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
 import { ArrowRight, Building2, CheckCircle2, Factory, HardHat } from "lucide-react";
-import { Logo } from "@/components/ui/Logo";
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 18 },
-  visible: { opacity: 1, y: 0 }
-};
 
 const customerFeatures = [
   "Post RFQs",
@@ -34,21 +25,12 @@ export function RoleSelection({ mode = "register" }: { mode?: "login" | "registe
 
   return (
     <div className="w-full max-w-5xl">
-      <motion.div
-        animate={{ opacity: 1, y: 0 }}
-        className="mx-auto max-w-3xl text-center"
-        initial={{ opacity: 0, y: 14 }}
-        transition={{ duration: 0.45 }}
-      >
-        <div className="mb-7 flex justify-center">
-          <Logo variant="light" size="md" priority />
-        </div>
-        <p className="text-sm font-bold uppercase tracking-[0.24em] text-teal-300">Industrial Marketplace Onboarding</p>
-        <h1 className="mt-4 text-4xl font-black tracking-normal text-white sm:text-5xl">Join RKISPro</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300">
+      <div className="mx-auto max-w-3xl text-center">
+        <h1 className="mt-4 text-4xl font-bold tracking-normal sm:text-5xl">Join RKISPro</h1>
+        <p className="mx-auto mt-4 max-w-2xl text-base leading-7 onboarding-muted">
           Are you looking to hire industrial vendors or offer industrial services?
         </p>
-      </motion.div>
+      </div>
 
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <RoleCard
@@ -88,41 +70,32 @@ function RoleCard({
   icon: ReactNode;
 }) {
   return (
-    <motion.article
-      className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.06] p-6 shadow-xl shadow-slate-950/30 backdrop-blur-xl"
-      initial="hidden"
-      transition={{ duration: 0.4 }}
-      variants={cardVariants}
-      viewport={{ once: true }}
-      whileHover={{ y: -6, scale: 1.01 }}
-      whileInView="visible"
-    >
-      <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/70 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+    <article className="onboarding-card flex flex-col">
       <div className="flex items-start gap-4">
-        <div className="grid size-14 place-items-center rounded-2xl bg-teal-400/10 text-teal-300 ring-1 ring-teal-300/20">
+        <div className="onboarding-icon size-12">
           {icon}
         </div>
         <div>
-          <h2 className="text-2xl font-black text-white">{title}</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-300">{description}</p>
+          <h2 className="text-2xl font-bold">{title}</h2>
+          <p className="mt-2 text-sm leading-6 onboarding-muted">{description}</p>
         </div>
       </div>
       <div className="mt-6 grid gap-3">
         {features.map((feature) => (
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-200" key={feature}>
-            <CheckCircle2 className="size-4 text-teal-300" />
+          <div className="flex items-center gap-2 text-sm font-semibold" key={feature}>
+            <CheckCircle2 className="size-4 text-[var(--ui-forest)]" />
             {feature}
           </div>
         ))}
       </div>
       <Link
-        className="mt-7 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-teal-500 px-5 text-sm font-black text-white shadow-lg shadow-teal-950/30 transition hover:bg-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-200"
+        className="btn-primary mt-6 w-full"
         href={href}
       >
         <HardHat className="size-4" />
         {buttonLabel}
         <ArrowRight className="size-4" />
       </Link>
-    </motion.article>
+    </article>
   );
 }

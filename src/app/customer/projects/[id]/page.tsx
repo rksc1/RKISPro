@@ -40,7 +40,7 @@ export default async function CustomerProjectDetailPage({ params }: { params: Pr
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div>
             <h3 className="text-sm font-bold text-slate-900">Project Financials & Tax Invoices</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-[var(--ui-paper-muted)]">
               Pending Balance: ₹{Number(finance.financial.pendingCustomerBalance).toLocaleString("en-IN")} · Payments received: ₹{Number(finance.financial.totalReceived).toLocaleString("en-IN")}
             </p>
           </div>

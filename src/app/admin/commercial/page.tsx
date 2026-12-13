@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PortalShell } from "@/components/layout/PortalShell";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { WorkQueueRow, WorkSummary, WorkspaceNotice, WorkspaceStatus, workspaceOwner } from "@/components/ui/WorkspaceQueue";
 import { getStaffFromCookie } from "@/lib/auth";
 import { staffWorkspaceLinks } from "@/lib/auth/staff-access";
 import { getSupabase } from "@/lib/db";
@@ -69,17 +70,26 @@ export default async function CommercialWorkspace({ searchParams }: {
   const detail = target ? rfqs[0] : undefined;
   const href = (filter: string, listPage = 1) => `/admin/commercial?queue=${filter}&page=${listPage}`;
 
+  const summary = (item: Rfq) => ({
+    owner: workspaceOwner(item.assigned_to, staff.session.id, assignees),
+    status: <WorkspaceStatus tone={item.state === "waiting_on_buyer" ? "attention" : item.state === "ready_for_sourcing" ? "complete" : "neutral"}>{states[item.state]}</WorkspaceStatus>,
+    nextAction: ({
+      in_review: "Review scope and drawing requirements",
+      waiting_on_buyer: "Follow up on missing buyer details",
+      ready_for_sourcing: "Track the handoff to Sourcing",
+    })[item.state],
+  });
   return (
-    <PortalShell title="Customer & Commercial" sidebarTitle="RKISPro Staff" role="admin" userId={staff.session.id} showNotifications={staff.access.master}
+    <PortalShell title="Customer & Commercial" sidebarTitle={staff.access.master ? "Master Admin" : "RKISPro Staff"} role="admin" userId={staff.session.id} showNotifications={staff.access.master}
       links={staffWorkspaceLinks(staff.access)}>
-      <nav aria-label="Commercial queues" className="flex flex-wrap gap-2">
+      <nav aria-label="Commercial queues" className="workspace-filters">
         {Object.entries(queues).filter(([key]) => canAssign || (key !== "all" && key !== "unassigned")).map(([key, label]) => (
-          <Link key={key} href={href(key)} aria-current={!target && permittedQueue === key ? "page" : undefined}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm aria-[current]:border-brand aria-[current]:bg-teal-50 aria-[current]:font-semibold">{label}</Link>
+          <Link key={key} href={href(key)} aria-current={permittedQueue === key ? "page" : undefined}
+            className="workspace-filter">{label}</Link>
         ))}
       </nav>
-      {params.result === "saved" && <p className="ui-panel p-4 text-sm" role="status">RFQ updated.</p>}
-      {params.result === "error" && <p className="ui-panel p-4 text-sm text-red-800" role="alert">The update could not be saved. Confirm the RFQ is open and your access is current.</p>}
+      {params.result === "saved" && <WorkspaceNotice>RFQ updated.</WorkspaceNotice>}
+      {params.result === "error" && <WorkspaceNotice error>The update could not be saved. Confirm the RFQ is open and your access is current.</WorkspaceNotice>}
       {target ? (
         <>
           <div><Button href={href(permittedQueue)} variant="secondary">Back to queue</Button></div>
@@ -89,6 +99,7 @@ export default async function CommercialWorkspace({ searchParams }: {
                 <h2 className="break-words text-xl font-bold">{detail.project_title}</h2>
                 <p className="text-sm text-muted">{detail.service_type} · {detail.location} · {states[detail.state]}</p>
               </div>
+              <WorkSummary {...summary(detail)} />
               <p className="whitespace-pre-wrap break-words text-sm">{detail.description}</p>
               <div className="flex flex-wrap gap-2">
                 {detail.drawing_urls?.filter((file) => file.startsWith(privateFilePrefix) && privateFileKeyPattern.test(file.slice(privateFilePrefix.length)))
@@ -96,11 +107,11 @@ export default async function CommercialWorkspace({ searchParams }: {
               </div>
               {detail.note && <p className="whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-sm"><strong>Latest review</strong><br />{detail.note}</p>}
               {canAssign && (
-                <form action={updateRfq} className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
+                <form action={updateRfq} className="workspace-owner">
                   <input type="hidden" name="action" value="assign" /><input type="hidden" name="item" value={detail.id} />
                   <input type="hidden" name="queue" value={permittedQueue} />
                   <label className="grid gap-1 text-sm font-semibold">Owner
-                    <select name="value" defaultValue={detail.assigned_to ?? "none"} className="min-h-11 max-w-full rounded-lg border border-line px-3">
+                    <select name="value" defaultValue={detail.assigned_to ?? "none"} className="ui-control w-full">
                       <option value="none">Unassigned</option>
                       {detail.assigned_to && !assignees.some((member) => member.id === detail.assigned_to) &&
                         <option value={detail.assigned_to} disabled>Outside commercial roster</option>}
@@ -132,11 +143,11 @@ export default async function CommercialWorkspace({ searchParams }: {
           <h2 className="font-bold">{queues[permittedQueue]}</h2>
           {rfqs.length === 0 && <p className="text-sm text-muted">No RFQs in this queue.</p>}
           {rfqs.slice(0, 30).map((rfq) => (
-            <Link key={rfq.id} href={`${href(permittedQueue, page)}&item=${rfq.id}`}
-              className="grid gap-1 rounded-lg border border-line p-3 hover:border-brand sm:grid-cols-[1fr_auto]">
-              <span className="break-words font-semibold">{rfq.project_title}<small className="mt-1 block font-normal text-muted">{rfq.service_type} · {rfq.location}</small></span>
-              <span className="text-sm text-brand-dark">{states[rfq.state]} · {rfq.assigned_to === staff.session.id ? "Assigned to you" : assignees.find((member) => member.id === rfq.assigned_to)?.name ?? (rfq.assigned_to ? "Assigned" : "Unassigned")}</span>
-            </Link>
+            <WorkQueueRow key={rfq.id} href={`${href(permittedQueue, page)}&item=${rfq.id}`}
+              title={rfq.project_title}
+              context={<>{rfq.service_type} · {rfq.location}</>}
+              {...summary(rfq)}
+            />
           ))}
           <nav aria-label="RFQ pages" className="flex flex-wrap gap-2">
             {page > 1 && <Button variant="secondary" href={href(permittedQueue, page - 1)}>Previous</Button>}

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PortalShell } from "@/components/layout/PortalShell";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { WorkQueueRow, WorkSummary, WorkspaceNotice, WorkspaceStatus, workspaceOwner } from "@/components/ui/WorkspaceQueue";
 import { getStaffFromCookie } from "@/lib/auth";
 import { staffWorkspaceLinks } from "@/lib/auth/staff-access";
 import { getSupabase } from "@/lib/db";
@@ -109,31 +110,40 @@ export default async function OperationsPage({ searchParams }: {
   const qualityFeedback = feedback?.data as { note: string; created_at: string } | null | undefined;
   const financeFeedback = financeFeedbackResult?.data as { note: string } | null | undefined;
 
+  const summary = (item: Item) => ({
+    owner: workspaceOwner(item.assigned_to, actor, members),
+    status: <WorkspaceStatus tone={item.state === "blocked" ? "blocked" : item.state?.startsWith("awaiting_") ? "attention" : "neutral"}>{item.state ? states[item.state] : lifecycle[item.status] ?? item.status}</WorkspaceStatus>,
+    nextAction: item.state ? ({
+      on_track: "Review the plan and upcoming work",
+      blocked: "Review and update the blocker",
+      awaiting_quality: "Check the latest Quality update",
+      awaiting_finance: "Check the latest Finance update",
+    })[item.state] : "Review the record and set a plan",
+  });
   return (
-    <PortalShell title="Project Operations" sidebarTitle="RKISPro Staff" role="admin" userId={actor}
+    <PortalShell title="Project Operations" sidebarTitle={staff.access.master ? "Master Admin" : "RKISPro Staff"} role="admin" userId={actor}
       showNotifications={staff.access.master} links={staffWorkspaceLinks(staff.access)}>
-      <nav aria-label="Operations work types" className="flex flex-wrap gap-2">
-        <Link className="btn-secondary aria-[current]:border-brand aria-[current]:bg-teal-50" href="/admin/operations" aria-current={kind === "project" ? "page" : undefined}>Projects</Link>
-        <Link className="btn-secondary aria-[current]:border-brand aria-[current]:bg-teal-50" href="/admin/operations?kind=visit" aria-current={kind === "visit" ? "page" : undefined}>Site visits</Link>
+      <nav aria-label="Operations work types" className="workspace-filters">
+        <Link className="workspace-filter" href="/admin/operations" aria-current={kind === "project" ? "page" : undefined}>Projects</Link>
+        <Link className="workspace-filter" href="/admin/operations?kind=visit" aria-current={kind === "visit" ? "page" : undefined}>Site visits</Link>
       </nav>
-      <nav aria-label="Operations queues" className="flex flex-wrap gap-2">
+      <nav aria-label="Operations queues" className="workspace-filters">
         {Object.entries(queues).filter(([key]) => (canAssign || !["all","unassigned"].includes(key)) && (kind === "project" || key !== "awarded"))
-          .map(([key, label]) => <Link key={key} href={href(readQueue(key))} aria-current={!target && key === queue ? "page" : undefined}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm aria-[current]:border-brand aria-[current]:bg-teal-50 aria-[current]:font-semibold">{label}</Link>)}
+          .map(([key, label]) => <Link key={key} href={href(readQueue(key))} aria-current={key === queue ? "page" : undefined}
+            className="workspace-filter">{label}</Link>)}
       </nav>
-      {params.result === "saved" && <p role="status" className="ui-panel p-4 text-sm">Operations update saved.</p>}
-      {params.result === "error" && <p role="alert" className="ui-panel p-4 text-sm text-red-800">The update could not be saved. Check the record is active, your access is current, and the form is complete.</p>}
+      {params.result === "saved" && <WorkspaceNotice>Operations update saved.</WorkspaceNotice>}
+      {params.result === "error" && <WorkspaceNotice error>The update could not be saved. Check the record is active, your access is current, and the form is complete.</WorkspaceNotice>}
       {!target ? (
         <Card className="grid gap-3">
           <h2 className="font-bold">{queues[queue]}</h2>
           {items.length === 0 && <p className="text-sm text-muted">No active work in this queue.</p>}
           {items.slice(0, 30).map((item) => (
-            <Link key={item.id} href={`${href(queue, page)}&item=${item.id}`}
-              className="flex flex-wrap justify-between gap-2 rounded-lg border border-line p-3 hover:border-brand">
-              <span className="break-words font-semibold">{item.title}<small className="mt-1 block font-normal text-muted">
-                {item.location} · {item.workshop || "Workshop not assigned"} · {item.planned_date ?? item.recorded_date ?? "No date set"}</small></span>
-              <span className="text-sm text-brand-dark">{lifecycle[item.status]} · {item.state ? states[item.state] : "No operations update"} · {item.assigned_to === actor ? "Assigned to you" : members.find((member) => member.id === item.assigned_to)?.name ?? (item.assigned_to ? "Assigned" : "Unassigned")}</span>
-            </Link>
+            <WorkQueueRow key={item.id} href={`${href(queue, page)}&item=${item.id}`}
+              title={item.title}
+              context={<>{item.location} · {item.workshop || "Workshop not assigned"} · {item.planned_date ?? item.recorded_date ?? "No date set"}</>}
+              {...summary(item)}
+            />
           ))}
           <nav aria-label="Operations pages" className="flex gap-2">
             {page > 1 && <Button href={href(queue, page - 1)} variant="secondary">Previous</Button>}
@@ -153,6 +163,7 @@ export default async function OperationsPage({ searchParams }: {
               <h2 className="break-words text-xl font-bold">{detail.title}</h2>
               <p className="text-sm text-muted">{lifecycle[detail.status]} · {detail.location} · {detail.workshop || "Workshop not assigned"}</p>
             </div>
+            <WorkSummary {...summary(detail)} />
             <p className="whitespace-pre-wrap break-words text-sm">{detail.description}</p>
             <p className="text-sm">{kind === "project" ? "Delivery date on record" : "Buyer’s preferred date"} · {detail.recorded_date ?? "Not set"}{detail.preferred_time ? ` · ${detail.preferred_time}` : ""}</p>
             {kind === "visit" && <p className="text-sm">Urgency · {detail.urgency}{detail.safety_requirements ? ` · Safety requirements: ${detail.safety_requirements}` : ""}</p>}
@@ -160,10 +171,10 @@ export default async function OperationsPage({ searchParams }: {
               {detail.drawing_urls?.filter((file) => file.startsWith(privateFilePrefix) && privateFileKeyPattern.test(file.slice(privateFilePrefix.length)))
                 .map((file, index) => <a key={file} className="btn-secondary" href={file} target="_blank" rel="noreferrer">Open drawing {index + 1}</a>)}
             </div>
-            {canAssign && <form action={updateOperations} className="flex flex-wrap items-end gap-2 border-t border-line pt-3">
+            {canAssign && <form action={updateOperations} className="workspace-owner">
               <Fields item={detail.id} kind={kind} queue={queue} page={page} action="assign" />
               <label className="grid gap-1 text-sm font-semibold">Operations owner
-                <select name="value" defaultValue={detail.assigned_to ?? "none"} className="min-h-11 max-w-full rounded-lg border border-line px-3">
+                <select name="value" defaultValue={detail.assigned_to ?? "none"} className="ui-control w-full">
                   <option value="none">Unassigned</option>
                   {detail.assigned_to && !members.some((member) => member.id === detail.assigned_to) &&
                     <option value={detail.assigned_to} disabled>Outside Operations roster</option>}

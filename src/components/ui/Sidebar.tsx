@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { LogOut } from "lucide-react";
@@ -14,96 +15,70 @@ export type SidebarLink = {
 export function Sidebar({
   title,
   links,
+  wide = false,
 }: {
   title: string;
   links: SidebarLink[];
+  wide?: boolean;
 }) {
   const pathname = usePathname();
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
   const active = links.filter(({ href }) => pathname === href || pathname.startsWith(href + "/"))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const current = (href: string) => active === href ? (pathname === href ? "page" : "location") : undefined;
+  function closeMenu() {
+    if (mobileMenu.current) mobileMenu.current.open = false;
+  }
+
+  function navigation(mobile: boolean) {
+    return (
+      <nav aria-label={mobile ? "Portal menu" : "Portal navigation"} className="grid gap-1 px-3 py-3">
+        {links.map((link) => (
+          <Link key={link.href} href={link.href} aria-current={current(link.href)}
+            className="portal-nav-link flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium"
+            onClick={mobile ? closeMenu : undefined}>
+            {link.icon && <span aria-hidden="true" className="size-4">{link.icon}</span>}
+            {link.label}
+          </Link>
+        ))}
+        <form action="/api/auth/logout" method="post" className="mt-2 border-t border-edge pt-2">
+          <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-50">
+            <LogOut aria-hidden="true" className="size-4" />
+            Sign out
+          </button>
+        </form>
+      </nav>
+    );
+  }
+
   return (
-    <aside className="border-r border-edge bg-surface lg:min-h-screen lg:w-64">
-      {/* Desktop permanent sidebar */}
-      <div className="hidden lg:flex lg:h-full lg:flex-col">
+    <aside className={`portal-sidebar bg-surface lg:min-h-screen lg:shrink-0 lg:border-r ${wide ? "lg:w-64" : "lg:w-60"}`}>
+      <div className="hidden lg:block">
         <div className="border-b border-edge px-5 py-5">
           <div className="grid gap-1.5">
-            <Logo size="sm" variant="dark" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-dark">
+            <Logo size="sm" variant="dark" className="w-fit" />
+            <span className="portal-label">
               {title}
             </span>
           </div>
         </div>
-
-        <nav className="grid gap-1 px-3 py-4">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={current(link.href)}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-dark aria-[current]:bg-teal-50 aria-[current]:font-semibold aria-[current]:text-brand-dark"
-            >
-              {link.icon && <span className="size-4 text-slate-400">{link.icon}</span>}
-              {link.label}
-            </Link>
-          ))}
-
-          {/* Divider */}
-          <div className="my-2 border-t border-edge" />
-
-          {/* Logout */}
-          <form action="/api/auth/logout" method="post">
-            <button
-              type="submit"
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-all duration-150 hover:bg-red-50 hover:text-red-600"
-            >
-              <LogOut className="size-4" />
-              Sign Out
-            </button>
-          </form>
-        </nav>
+        {navigation(false)}
       </div>
 
-      {/* Mobile collapsible header */}
-      <details className="group lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 border-b border-edge px-5 py-4">
-          <span className="grid gap-1">
-            <Logo size="sm" variant="dark" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-dark">
-              {title}
+      <div className="relative grid grid-cols-[auto_1fr] items-center border-b border-edge px-4 lg:hidden">
+        <Logo size="sm" variant="dark" />
+        <details ref={mobileMenu} className="group min-w-0">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-end px-1">
+            <span className="portal-label flex min-h-11 items-center gap-1.5 rounded-md border border-edge px-2">
+              <span className="sr-only">{title} </span>
+              Menu <span aria-hidden="true" className="group-open:rotate-180">▾</span>
             </span>
-          </span>
-          <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700">
-            Menu ▾
-          </span>
-        </summary>
-
-        <nav className="grid gap-1 border-b border-edge bg-slate-50/70 px-4 py-3">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={current(link.href)}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-white hover:text-brand-dark aria-[current]:bg-teal-50 aria-[current]:font-semibold aria-[current]:text-brand-dark"
-            >
-              {link.icon && <span className="size-4 text-slate-400">{link.icon}</span>}
-              {link.label}
-            </Link>
-          ))}
-
-          <div className="my-1 border-t border-edge" />
-
-          <form action="/api/auth/logout" method="post">
-            <button
-              type="submit"
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
-            >
-              <LogOut className="size-4" />
-              Sign Out
-            </button>
-          </form>
-        </nav>
-      </details>
+          </summary>
+          <div className="absolute inset-x-0 top-full z-30 max-h-[65dvh] overflow-y-auto border-b border-edge bg-surface shadow-md">
+            {navigation(true)}
+          </div>
+        </details>
+      </div>
     </aside>
   );
 }

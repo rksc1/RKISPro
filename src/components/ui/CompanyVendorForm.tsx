@@ -38,13 +38,13 @@ export function CompanyVendorForm() {
       </div>
       <AuthField label="Workshop / Shop Logo (optional)" name="logo" type="file" accept="image/*" />
       <AuthField label="Photos of Workshop or Past Work" name="workshopImages" type="file" accept="image/*,.pdf" multiple />
-      <div className="grid gap-2 pt-1 text-xs text-slate-300">
+      <div className="onboarding-muted grid gap-2 pt-1 text-sm">
         <label className="flex items-center gap-2 font-medium">
-          <input name="availableForLargeWork" type="checkbox" value="true" defaultChecked className="rounded border-slate-700 text-teal-500 focus:ring-teal-400" />
+          <input name="availableForLargeWork" type="checkbox" value="true" defaultChecked className="accent-[var(--ui-forest)]" />
           Available for regular fabrication &amp; commercial orders
         </label>
         <label className="flex items-center gap-2 font-medium">
-          <input name="availableForQuickBooking" type="checkbox" value="true" defaultChecked className="rounded border-slate-700 text-teal-500 focus:ring-teal-400" />
+          <input name="availableForQuickBooking" type="checkbox" value="true" defaultChecked className="accent-[var(--ui-forest)]" />
           Available for on-site measurement &amp; repair visits
         </label>
       </div>

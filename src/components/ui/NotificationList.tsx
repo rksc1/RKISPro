@@ -37,11 +37,11 @@ export function NotificationList({
       {notifications.map((notification) => (
         <Card className={notification.isRead ? "bg-white" : "border-brand-gold bg-amber-50/40"} key={notification.id}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-bold text-brand-dark">{notification.title}</h2>
+                <h2 className="text-lg font-bold text-[var(--ui-forest)]">{notification.title}</h2>
                 <NotificationBadge type={notification.type} />
-                {!notification.isRead ? <span className="text-xs font-bold uppercase text-brand-gold">Unread</span> : null}
+                {!notification.isRead ? <span className="status-chip bg-amber-100 text-amber-900">Unread</span> : null}
               </div>
               <p className="text-sm text-muted">{notification.message}</p>
               <p className="text-xs font-semibold text-muted">{formatDate(notification.createdAt)}</p>

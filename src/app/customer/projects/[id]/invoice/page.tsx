@@ -91,7 +91,7 @@ export default async function CustomerProjectInvoicePage({
         <div className="flex items-center justify-between print:hidden">
           <Link
             href={`/customer/projects/${id}/payments`}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-600 transition"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[var(--ui-forest)] transition"
           >
             <ArrowLeft className="size-4" />
             <span>Back to Payments Summary</span>
@@ -108,32 +108,32 @@ export default async function CustomerProjectInvoicePage({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-display text-2xl font-black text-slate-900 tracking-tight">
-                  RKIS<span className="text-teal-600">PRO</span>
+                  RKIS<span className="text-[var(--ui-forest)]">PRO</span>
                 </span>
                 <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-700">
                   Tax Invoice
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-500 font-medium">
+              <p className="mt-1 text-xs text-[var(--ui-paper-muted)] font-medium">
                 RKISPro Industrial Marketplace & Managed Procurement Services
               </p>
               <p className="text-xs text-slate-600">
                 GSTIN: <span className="font-bold text-slate-900">22AAACR1234F1Z5</span> · State Code: 22
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--ui-paper-muted)]">
                 Industrial Cluster Nodal Operations, India · support@rkispro.com
               </p>
             </div>
 
             <div className="text-left sm:text-right">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--ui-paper-muted)] block">
                 Original For Recipient
               </span>
               <p className="mt-1 font-mono text-sm font-bold text-slate-900">{invoiceNumber}</p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--ui-paper-muted)]">
                 Invoice Date: <span className="font-semibold text-slate-800">{new Date().toLocaleDateString("en-IN")}</span>
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--ui-paper-muted)]">
                 Place of Supply: <span className="font-semibold text-slate-800">{project.customer?.location || "India"}</span>
               </p>
             </div>
@@ -142,7 +142,7 @@ export default async function CustomerProjectInvoicePage({
           {/* Buyer & Vendor Details Grid */}
           <div className="mt-6 grid gap-6 border-b border-slate-200 pb-6 sm:grid-cols-2">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ui-paper-muted)] block mb-1">
                 Billed To (Buyer):
               </span>
               <p className="text-sm font-bold text-slate-900">{project.customer?.companyName || project.customer?.name || customer.name}</p>
@@ -152,7 +152,7 @@ export default async function CustomerProjectInvoicePage({
             </div>
 
             <div className="text-left sm:text-right">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ui-paper-muted)] block mb-1">
                 Executing Contractor (Facility Partner):
               </span>
               <p className="text-sm font-bold text-slate-900">{project.vendor?.companyName ?? "Assigned Contractor"}</p>
@@ -166,10 +166,10 @@ export default async function CustomerProjectInvoicePage({
           </div>
 
           {/* Itemized Deliverables Table */}
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Invoice line items">
+            <table className="w-full min-w-[34rem] text-left text-xs tabular-nums">
               <thead>
-                <tr className="border-b-2 border-slate-200 bg-slate-50 text-[10px] font-bold uppercase text-slate-500">
+                <tr className="border-b-2 border-slate-200 bg-slate-50 text-[10px] font-bold uppercase text-[var(--ui-paper-muted)]">
                   <th className="py-2.5 px-3">S.No</th>
                   <th className="py-2.5 px-3">Description of Goods / Industrial Services</th>
                   <th className="py-2.5 px-3">HSN / SAC</th>
@@ -181,10 +181,10 @@ export default async function CustomerProjectInvoicePage({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 <tr>
-                  <td className="py-3 px-3 font-semibold text-slate-400">01</td>
+                  <td className="py-3 px-3 font-semibold text-[var(--ui-paper-muted)]">01</td>
                   <td className="py-3 px-3">
                     <p className="font-bold text-slate-900">{project.request?.projectTitle || "Industrial Fabrication Service"}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-xs text-[var(--ui-paper-muted)]">
                       Service: {project.request?.serviceType} · Site: {project.request?.location}
                     </p>
                   </td>
@@ -209,7 +209,7 @@ export default async function CustomerProjectInvoicePage({
           {/* Totals Summary */}
           <div className="mt-6 flex flex-col gap-4 border-t-2 border-slate-200 pt-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-md">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ui-paper-muted)] block mb-1">
                 Total Amount in Words:
               </span>
               <p className="text-xs font-bold text-slate-800 italic">
@@ -245,9 +245,9 @@ export default async function CustomerProjectInvoicePage({
               </div>
               <div className="flex justify-between py-2 border-t-2 border-slate-900 text-sm font-black text-slate-950">
                 <span>Gross Invoice Total:</span>
-                <span className="text-teal-700">₹{totalValue.toLocaleString("en-IN")}</span>
+                <span className="text-[var(--ui-forest)]">₹{totalValue.toLocaleString("en-IN")}</span>
               </div>
-              <div className="flex justify-between text-[11px] text-slate-500">
+              <div className="flex justify-between text-xs text-[var(--ui-paper-muted)]">
                 <span>Total Payments Recorded:</span>
                 <span className="font-semibold text-slate-800">₹{totalReceived.toLocaleString("en-IN")}</span>
               </div>
@@ -255,10 +255,10 @@ export default async function CustomerProjectInvoicePage({
           </div>
 
           {/* Footer & Signature Stamp */}
-          <div className="mt-10 flex flex-col gap-6 border-t border-slate-200 pt-6 sm:flex-row sm:items-end sm:justify-between text-xs text-slate-500">
+          <div className="mt-10 flex flex-col gap-6 border-t border-slate-200 pt-6 sm:flex-row sm:items-end sm:justify-between text-xs text-[var(--ui-paper-muted)]">
             <div>
               <p className="font-bold text-slate-700">Terms & Conditions:</p>
-              <ol className="mt-1 list-decimal list-inside text-[11px] text-slate-500 leading-relaxed">
+              <ol className="mt-1 list-decimal list-inside text-xs text-[var(--ui-paper-muted)] leading-relaxed">
                 <li>Goods & fabrication inspected as per agreed CAD tolerances & quality checklists.</li>
                 <li>Advance and milestone payments recorded against the work order.</li>
                 <li>Input Tax Credit (ITC) subject to reciprocal GSTR-1 & GSTR-3B filings.</li>
@@ -267,11 +267,11 @@ export default async function CustomerProjectInvoicePage({
 
             <div className="text-center sm:text-right">
               <div className="inline-block rounded-xl border border-teal-500/30 bg-teal-50/50 px-4 py-3 text-center">
-                <ShieldCheck className="mx-auto size-6 text-teal-600" />
+                <ShieldCheck className="mx-auto size-6 text-[var(--ui-forest)]" />
                 <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-teal-900">
                   RKISPro Payment Control Record
                 </span>
-                <span className="text-[9px] text-teal-700 block">Digitally Verified & Cleared</span>
+                <span className="text-[9px] text-[var(--ui-forest)] block">Digitally Verified & Cleared</span>
               </div>
             </div>
           </div>

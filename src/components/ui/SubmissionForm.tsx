@@ -34,10 +34,10 @@ export function SubmissionForm({ action, children, label, successPath }: {
     }
   }
   return (
-    <form className="grid gap-4" action={action} method="post" encType="multipart/form-data" onSubmit={submit} aria-busy={busy}>
-      {error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-sm text-red-900">{error}</p>}
+    <form className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4" action={action} method="post" encType="multipart/form-data" onSubmit={submit} aria-busy={busy}>
+      {error && <p role="alert" className="ui-feedback-error">{error}</p>}
       {children}
-      <button disabled={busy} className="min-h-11 rounded bg-brand px-5 py-3 font-semibold text-white disabled:opacity-60" type="submit">
+      <button disabled={busy} className="btn-primary" type="submit">
         {busy ? "Submitting..." : label}
       </button>
     </form>

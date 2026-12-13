@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PortalShell } from "@/components/layout/PortalShell";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { WorkQueueRow, WorkSummary, WorkspaceNotice, WorkspaceStatus, workspaceOwner } from "@/components/ui/WorkspaceQueue";
 import { getStaffFromCookie } from "@/lib/auth";
 import { staffWorkspaceLinks } from "@/lib/auth/staff-access";
 import { getSupabase } from "@/lib/db";
@@ -92,30 +93,37 @@ export default async function QualityPage({ searchParams }: {
   const people = (roster?.data ?? { staff: [],inspectors: [] }) as unknown as Roster;
   const href = (view: string, n = 1) => `/admin/quality?kind=${kind}&queue=${view}&page=${n}`;
 
+  const summary = (item: Item) => ({
+    owner: workspaceOwner(item.assigned_to, actor, people.staff),
+    status: <WorkspaceStatus tone={item.state === "follow_up" ? "attention" : item.state === "review_complete" ? "complete" : "neutral"}>{item.state ? states[item.state] : "Awaiting coordination"}</WorkspaceStatus>,
+    nextAction: item.state === "review_complete" ? "Check for new evidence or follow-up" :
+      kind === "project" ? "Review inspection progress and follow-up" : "Review the workshop audit and follow-up",
+  });
   return (
-    <PortalShell title="Quality & Compliance" sidebarTitle="RKISPro Staff" role="admin" userId={actor}
+    <PortalShell title="Quality & Compliance" sidebarTitle={staff.access.master ? "Master Admin" : "RKISPro Staff"} role="admin" userId={actor}
       showNotifications={staff.access.master} links={staffWorkspaceLinks(staff.access)}>
-      <nav aria-label="Quality work types" className="flex flex-wrap gap-2">
-        <Link className="btn-secondary aria-[current]:border-brand aria-[current]:bg-teal-50" href="/admin/quality" aria-current={kind === "project" ? "page" : undefined}>Project inspections</Link>
-        <Link className="btn-secondary aria-[current]:border-brand aria-[current]:bg-teal-50" href="/admin/quality?kind=workshop" aria-current={kind === "workshop" ? "page" : undefined}>Workshop audit follow-up</Link>
+      <nav aria-label="Quality work types" className="workspace-filters">
+        <Link className="workspace-filter" href="/admin/quality" aria-current={kind === "project" ? "page" : undefined}>Project inspections</Link>
+        <Link className="workspace-filter" href="/admin/quality?kind=workshop" aria-current={kind === "workshop" ? "page" : undefined}>Workshop audit follow-up</Link>
       </nav>
-      <nav aria-label="Quality queues" className="flex flex-wrap gap-2">
+      <nav aria-label="Quality queues" className="workspace-filters">
         {Object.entries(queues).filter(([key]) => allowedQueue(key)).map(([key,label]) => (
-          <Link key={key} href={href(key)} aria-current={!target && key === queue ? "page" : undefined}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm aria-[current]:border-brand aria-[current]:bg-teal-50 aria-[current]:font-semibold">{label}</Link>
+          <Link key={key} href={href(key)} aria-current={key === queue ? "page" : undefined}
+            className="workspace-filter">{label}</Link>
         ))}
       </nav>
-      {params.result === "saved" && <p role="status" className="ui-panel p-4 text-sm">Quality update saved.</p>}
-      {params.result === "error" && <p role="alert" className="ui-panel p-4 text-sm text-red-800">The update could not be saved. Check your access. Inspector assignments require an active and independent inspector.</p>}
+      {params.result === "saved" && <WorkspaceNotice>Quality update saved.</WorkspaceNotice>}
+      {params.result === "error" && <WorkspaceNotice error>The update could not be saved. Check your access. Inspector assignments require an active and independent inspector.</WorkspaceNotice>}
       {!target ? (
         <Card className="grid gap-3">
           <h2 className="font-bold">{queues[queue]}</h2>
           {items.length === 0 && <p className="text-sm text-muted">No items in this queue.</p>}
           {items.slice(0,30).map((item) => (
-            <Link key={item.id} href={`${href(queue,page)}&item=${item.id}`} className="flex flex-wrap justify-between gap-2 rounded-lg border border-line p-3 hover:border-brand">
-              <span className="break-words font-semibold">{item.title}<small className="mt-1 block font-normal text-muted">{item.location}{item.operations_request ? " · Operations requested QC" : ""}</small></span>
-              <span className="text-sm text-brand-dark">{item.state ? states[item.state] : "Awaiting coordination"} · {item.assigned_to === actor ? "Assigned to you" : people.staff.find((member) => member.id === item.assigned_to)?.name ?? (item.assigned_to ? "Assigned" : "Unassigned")}</span>
-            </Link>
+            <WorkQueueRow key={item.id} href={`${href(queue,page)}&item=${item.id}`}
+              title={item.title}
+              context={<>{item.location}{item.operations_request ? " · Operations requested QC" : ""}</>}
+              {...summary(item)}
+            />
           ))}
           <nav aria-label="Quality pages" className="flex gap-2">
             {page > 1 && <Button href={href(queue,page-1)} variant="secondary">Previous</Button>}
@@ -130,13 +138,14 @@ export default async function QualityPage({ searchParams }: {
           </div>
           <Card className="grid gap-3">
             <div><h2 className="break-words text-xl font-bold">{detail.title}</h2><p className="text-sm text-muted">{detail.location}</p></div>
+            <WorkSummary {...summary(detail)} />
             {detail.handoff && <p className="whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-sm"><strong>{kind === "project" ? "Operations handoff" : "Sourcing audit follow-up"}</strong><br />{detail.handoff}</p>}
             <div className="flex flex-wrap gap-2">{detail.drawing_urls?.filter((file) => file.startsWith(privateFilePrefix) && privateFileKeyPattern.test(file.slice(privateFilePrefix.length)))
               .map((file,index) => <a key={file} className="btn-secondary" href={file} target="_blank" rel="noreferrer">Open drawing {index + 1}</a>)}</div>
-            {canLead && <form action={updateQuality} className="flex flex-wrap items-end gap-2 border-t border-line pt-3">
+            {canLead && <form action={updateQuality} className="workspace-owner">
               <Fields kind={kind} queue={queue} target={detail.id} action="assign" />
               <label className="grid gap-1 text-sm font-semibold">Quality owner
-                <select name="value" defaultValue={detail.assigned_to ?? "none"} className="min-h-11 max-w-full rounded-lg border border-line px-3">
+                <select name="value" defaultValue={detail.assigned_to ?? "none"} className="ui-control w-full">
                   <option value="none">Unassigned</option>
                   {detail.assigned_to && !people.staff.some((member) => member.id === detail.assigned_to) && <option value={detail.assigned_to} disabled>Outside Quality roster</option>}
                   {people.staff.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
@@ -152,7 +161,7 @@ export default async function QualityPage({ searchParams }: {
               <Fields kind={kind} queue={queue} target={detail.id} action="inspector" />
               <label className="grid gap-1 text-sm font-semibold">Active inspector
                 <select name="value" required defaultValue={people.inspectors.some((person) => person.id === detail.inspector_id) ? detail.inspector_id ?? "" : ""}
-                  className="min-h-11 max-w-full rounded-lg border border-line px-3">
+                  className="ui-control w-full">
                   <option value="" disabled>Select inspector</option>
                   {people.inspectors.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
                 </select>
@@ -162,7 +171,11 @@ export default async function QualityPage({ searchParams }: {
             <dl className="grid gap-2 sm:grid-cols-3">{gates.map(({id,label}) => (
               <div key={id} className="rounded-lg border border-line p-3 text-sm">
                 <dt className="font-semibold">{id}. {label}</dt>
-                <dd>{detail.gates?.[id] === "passed" ? "Passed" : detail.gates?.[id] === "rework" ? "Rework required" : "Awaiting inspection"}</dd>
+                <dd className="mt-2">
+                  {detail.gates?.[id] === "passed" ? <WorkspaceStatus tone="complete">Passed</WorkspaceStatus> :
+                    detail.gates?.[id] === "rework" ? <WorkspaceStatus tone="blocked">Rework required</WorkspaceStatus> :
+                    <WorkspaceStatus>Awaiting inspection</WorkspaceStatus>}
+                </dd>
               </div>
             ))}</dl>
             {detail.inspections && detail.inspections.length > 0 && <details>

@@ -7,11 +7,11 @@ const classes: Record<Status, string> = {
   Approved: "bg-emerald-100 text-emerald-800",
   Rejected: "bg-red-100 text-red-800",
   Inactive: "bg-slate-200 text-slate-700",
-  Distributed: "bg-teal-100 text-teal-800",
+  Distributed: "bg-[var(--ui-forest-soft)] text-[var(--ui-forest)]",
   quotes_ready: "bg-amber-100 text-amber-800",
-  awarded: "bg-teal-100 text-teal-800"
+  awarded: "bg-[var(--ui-forest-soft)] text-[var(--ui-forest)]"
 };
 
 export function StatusBadge({ status }: { status: Status }) {
-  return <span className={`inline-flex w-max items-center rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${classes[status]}`}>{status.replace("_", " ")}</span>;
+  return <span className={`status-chip ${classes[status]}`}>{status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ")}</span>;
 }

@@ -54,7 +54,7 @@ export default async function CustomerRequestDetailPage({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <Link
             href="/customer/requests"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-600 transition"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[var(--ui-forest)] transition"
           >
             <ArrowLeft className="size-4" />
             <span>Back to All Requirements</span>
@@ -77,26 +77,26 @@ export default async function CustomerRequestDetailPage({
         <Card>
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-black text-slate-900">{request.projectTitle}</h1>
+              <h2 className="text-2xl font-black text-slate-900">{request.projectTitle}</h2>
               <StatusBadge status={request.status} />
             </div>
             <p className="text-sm text-slate-600 leading-relaxed sm:text-base">{request.description}</p>
 
             <div className="mt-3 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 md:grid-cols-4">
               <div className="rounded-xl border border-slate-200/70 bg-slate-50/60 p-3">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Service Type</span>
+                <span className="text-xs font-semibold text-[var(--ui-paper-muted)] uppercase tracking-wider">Service Type</span>
                 <p className="mt-1 text-sm font-bold text-slate-900">{request.serviceType}</p>
               </div>
               <div className="rounded-xl border border-slate-200/70 bg-slate-50/60 p-3">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Material</span>
+                <span className="text-xs font-semibold text-[var(--ui-paper-muted)] uppercase tracking-wider">Material</span>
                 <p className="mt-1 text-sm font-bold text-slate-900">{request.materialType}</p>
               </div>
               <div className="rounded-xl border border-slate-200/70 bg-slate-50/60 p-3">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Delivery Site</span>
+                <span className="text-xs font-semibold text-[var(--ui-paper-muted)] uppercase tracking-wider">Delivery Site</span>
                 <p className="mt-1 text-sm font-bold text-slate-900">{request.location}</p>
               </div>
               <div className="rounded-xl border border-slate-200/70 bg-slate-50/60 p-3">
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Expected Deadline</span>
+                <span className="text-xs font-semibold text-[var(--ui-paper-muted)] uppercase tracking-wider">Expected Deadline</span>
                 <p className="mt-1 text-sm font-bold text-slate-900">{request.deadline}</p>
               </div>
             </div>
@@ -106,7 +106,7 @@ export default async function CustomerRequestDetailPage({
         {/* Managed Lifecycle Stepper */}
         <Card>
           <h2 className="text-base font-bold text-slate-900">Procurement Progress Tracker</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-[var(--ui-paper-muted)]">
             RKISPro engineers ensure every quote matches tolerances and delivery schedules before awarding.
           </p>
 
@@ -117,13 +117,13 @@ export default async function CustomerRequestDetailPage({
                 className={`relative rounded-xl border p-3.5 transition-all ${
                   stage.done
                     ? "border-teal-500/40 bg-teal-50/40 text-teal-950"
-                    : "border-slate-200 bg-slate-50/40 text-slate-400"
+                    : "border-slate-200 bg-slate-50/40 text-[var(--ui-paper-muted)]"
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <span
                     className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${
-                      stage.done ? "bg-teal-600 text-white" : "bg-slate-200 text-slate-600"
+                      stage.done ? "bg-[var(--ui-forest)] text-white" : "bg-slate-200 text-slate-600"
                     }`}
                   >
                     {idx + 1}
@@ -140,40 +140,40 @@ export default async function CustomerRequestDetailPage({
           {/* Detailed Technical Specs */}
           <Card>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Layers className="size-4 text-teal-600" />
+              <Layers className="size-4 text-[var(--ui-forest)]" />
               Technical & Commercial Specifications
             </h2>
 
             <dl className="mt-4 grid gap-3 divide-y divide-slate-100 text-sm">
               <div className="flex justify-between py-2">
-                <dt className="text-slate-500">Required Quantity</dt>
+                <dt className="text-[var(--ui-paper-muted)]">Required Quantity</dt>
                 <dd className="font-semibold text-slate-900">{request.quantity || "As per drawings / job description"}</dd>
               </div>
               <div className="py-2">
-                <dt className="text-slate-500">Technical Requirements & Tolerances</dt>
+                <dt className="text-[var(--ui-paper-muted)]">Technical Requirements & Tolerances</dt>
                 <dd className="mt-1 font-medium text-slate-800 whitespace-pre-wrap">
                   {request.technicalRequirements || "Standard commercial manufacturing tolerances"}
                 </dd>
               </div>
               <div className="py-2">
-                <dt className="text-slate-500">Quality & Testing Expectations</dt>
+                <dt className="text-[var(--ui-paper-muted)]">Quality & Testing Expectations</dt>
                 <dd className="mt-1 font-medium text-slate-800 whitespace-pre-wrap">
                   {request.qualityExpectations || "Visual and dimensional inspection upon delivery"}
                 </dd>
               </div>
               <div className="flex justify-between py-2">
-                <dt className="text-slate-500">Site Inspection</dt>
+                <dt className="text-[var(--ui-paper-muted)]">Site Inspection</dt>
                 <dd className="font-semibold text-slate-900">{request.inspectionRequirement || "Standard acceptance"}</dd>
               </div>
               <div className="flex justify-between py-2">
-                <dt className="text-slate-500">GST Invoice Strict Requirement</dt>
-                <dd className="font-semibold text-teal-700">
+                <dt className="text-[var(--ui-paper-muted)]">GST Invoice Strict Requirement</dt>
+                <dd className="font-semibold text-[var(--ui-forest)]">
                   {request.gstRequirement ? "Mandatory GST Compliance" : "Standard"}
                 </dd>
               </div>
               {request.budgetRange && (
                 <div className="flex justify-between py-2">
-                  <dt className="text-slate-500">Customer Target Budget</dt>
+                  <dt className="text-[var(--ui-paper-muted)]">Customer Target Budget</dt>
                   <dd className="font-semibold text-slate-900">{request.budgetRange}</dd>
                 </div>
               )}
@@ -183,7 +183,7 @@ export default async function CustomerRequestDetailPage({
           {/* Attached Drawings & Documents */}
           <Card>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <FileCheck className="size-4 text-teal-600" />
+              <FileCheck className="size-4 text-[var(--ui-forest)]" />
               Drawings & Technical Documents ({request.drawingUrls?.length || 0})
             </h2>
 
@@ -195,7 +195,7 @@ export default async function CustomerRequestDetailPage({
                     className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition hover:bg-slate-100"
                   >
                     <div className="flex items-center gap-3 overflow-hidden">
-                      <FileText className="size-5 shrink-0 text-teal-600" />
+                      <FileText className="size-5 shrink-0 text-[var(--ui-forest)]" />
                       <span className="truncate text-sm font-semibold text-slate-800">
                         Attachment {i + 1}
                       </span>
@@ -204,7 +204,7 @@ export default async function CustomerRequestDetailPage({
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:text-teal-600 shadow-2xs transition"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-500 hover:text-[var(--ui-forest)] shadow-2xs transition"
                     >
                       <Download className="size-3.5" />
                       <span>View / Download</span>
@@ -213,7 +213,7 @@ export default async function CustomerRequestDetailPage({
                 ))}
               </div>
             ) : (
-              <div className="mt-6 rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+              <div className="mt-6 rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-[var(--ui-paper-muted)]">
                 No external drawings uploaded. Work is scoped based on the title and description provided.
               </div>
             )}
@@ -221,10 +221,10 @@ export default async function CustomerRequestDetailPage({
             {/* Escrow & Trust Assurance */}
             <div className="mt-6 rounded-xl border border-teal-200/80 bg-teal-50/40 p-4">
               <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-900">
-                <ShieldCheck className="size-4 text-teal-600" />
+                <ShieldCheck className="size-4 text-[var(--ui-forest)]" />
                 RKISPro payment controls
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-teal-800">
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--ui-forest)]">
                 When you award this requirement, RKISPro records the agreed purchase-order terms and inspection checkpoints. Workshop payments follow approved evidence and finance records.
               </p>
             </div>

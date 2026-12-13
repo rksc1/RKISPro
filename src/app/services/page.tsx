@@ -1,6 +1,6 @@
 import styles from "../home.module.css";
 import Link from "next/link";
-import { Header } from "@/components/ui/Header";
+import { StickyNavbar } from "@/components/landing/StickyNavbar";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { ArrowRight } from "lucide-react";
 
@@ -100,7 +100,7 @@ const detailedServices: IndustrialService[] = [
 
 export default function ServicesPage() {
  return <>
-<Header />
+<StickyNavbar />
 <main className={styles.home}>
 <div className={styles.shell}>
  <header className={styles.serviceHero}>

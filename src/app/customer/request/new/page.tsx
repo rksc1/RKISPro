@@ -11,7 +11,7 @@ function Section({ title, helper, children }: { title: string; helper: string; c
     <section className="grid gap-4">
       <div>
         <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-        <p className="mt-0.5 text-xs sm:text-sm text-slate-500">{helper}</p>
+        <p className="mt-0.5 text-xs sm:text-sm text-[var(--ui-paper-muted)]">{helper}</p>
       </div>
       <div className="grid gap-4">{children}</div>
     </section>
@@ -40,22 +40,22 @@ export default async function NewCustomerRequestPage({
     <CustomerLayout title="Request a fabrication quote">
       <Card className="mx-auto max-w-3xl">
         <div className="mb-6 grid gap-3 border-b border-slate-200 pb-5 sm:grid-cols-3" aria-label="RFQ steps">
-          <div className="flex items-start gap-2"><span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-bold text-white">1</span><span className="text-xs font-semibold text-slate-800">Describe the job</span></div>
+          <div className="flex items-start gap-2"><span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[var(--ui-forest)] text-xs font-bold text-white">1</span><span className="text-xs font-semibold text-slate-800">Describe the job</span></div>
           <div className="flex items-start gap-2"><span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-200 text-xs font-bold text-slate-700">2</span><span className="text-xs font-semibold text-slate-600">Add files and context</span></div>
           <div className="flex items-start gap-2"><span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-slate-200 text-xs font-bold text-slate-700">3</span><span className="text-xs font-semibold text-slate-600">Review and submit</span></div>
         </div>
         {/* Quick Helper Banner */}
-        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-teal-500/25 bg-teal-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--ui-paper-line)] bg-[var(--ui-forest-soft)] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--ui-forest)] text-white shadow-sm">
               <Camera className="size-5" />
             </div>
             <div>
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-teal-900">
-                <Sparkles className="size-3 text-teal-600" />
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--ui-forest)]">
+                <Sparkles className="size-3 text-[var(--ui-forest)]" />
                 Hand-Drawn Sketches &amp; Mobile Photos Accepted
               </div>
-              <p className="mt-0.5 text-xs text-teal-800">
+              <p className="mt-0.5 text-xs text-[var(--ui-forest)]">
                 No CAD drawings? Just snap a photo of your sketch or an existing part. We connect you with verified local workshops.
               </p>
             </div>
@@ -64,7 +64,7 @@ export default async function NewCustomerRequestPage({
             href={`https://wa.me/${whatsappNumber}?text=Hi%20RKISPro%2C%20I%20have%20a%20metal%20fabrication%20requirement%20and%20want%20a%20quote.`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--ui-forest)] bg-[var(--ui-forest)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--ui-forest-hover)]"
           >
             <MessageSquare className="size-3.5" />
             <span>Send on WhatsApp</span>
@@ -112,12 +112,12 @@ export default async function NewCustomerRequestPage({
               />
 
               {/* Front and Center File Upload */}
-              <div className="rounded-2xl border-2 border-dashed border-teal-500/40 bg-teal-50/30 p-5 text-center">
-                <UploadCloud className="mx-auto size-8 text-teal-600 mb-2" />
+              <div className="rounded-2xl border-2 border-dashed border-[var(--ui-paper-line)] bg-[var(--ui-paper)] p-5 text-center">
+                <UploadCloud className="mx-auto size-8 text-[var(--ui-forest)] mb-2" />
                 <p className="text-sm font-bold text-slate-800">
                   Upload Photos, Sketches or Drawings
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[var(--ui-paper-muted)] mt-0.5">
                   Attach a photo, PDF, sketch or CAD file. Maximum 20 MiB per file and 40 MiB per submission, including form data.
                 </p>
                 <div className="mt-3 max-w-sm mx-auto">
@@ -148,7 +148,7 @@ export default async function NewCustomerRequestPage({
                 <div className="flex items-center gap-2">
                   <span>Additional Details &amp; Budget (Optional)</span>
                   {hasPreFilledBudget && (
-                    <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+                    <span className="rounded-full bg-[var(--ui-forest-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--ui-forest)]">
                       Estimate Attached
                     </span>
                   )}
@@ -182,7 +182,7 @@ export default async function NewCustomerRequestPage({
                 />
                 <label className="flex items-center gap-3 text-sm font-semibold text-slate-800">
                   <input
-                    className="size-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                    className="size-4 shrink-0 accent-[var(--ui-forest)]"
                     name="gstRequirement"
                     type="checkbox"
                     value="true"
@@ -194,7 +194,7 @@ export default async function NewCustomerRequestPage({
 
             {/* Safe trust banner */}
             <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
-              <ShieldCheck className="size-5 shrink-0 text-teal-600" />
+              <ShieldCheck className="size-5 shrink-0 text-[var(--ui-forest)]" />
               <span>
                 <strong>Your contact information stays protected.</strong> Only suitable workshops are considered for your specific work and city. No open directory blast.
               </span>

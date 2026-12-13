@@ -20,6 +20,13 @@
     --color-border: #1E3444;
 
     /* RKISPro industrial UI tokens */
+    --ui-paper: #f7f6f0;
+    --ui-forest: #204e40;
+    --ui-forest-hover: #14382d;
+    --ui-paper-ink: #202d29;
+    --ui-paper-muted: #45554c;
+    --ui-paper-line: #c8d0c6;
+    --ui-forest-soft: #e9f0e9;
     --ui-canvas: #f4f7f8;
     --ui-surface: #ffffff;
     --ui-surface-muted: #eef3f5;
@@ -119,15 +126,12 @@
 
   /* Premium CTA button */
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold text-slate-950 transition-all duration-200;
-    background: linear-gradient(135deg, #00C4CC 0%, #0D9488 100%);
-    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold text-white transition-colors;
+    background-color: var(--ui-forest);
   }
 
-  .btn-primary:hover {
-    background: linear-gradient(135deg, #00D4DB 0%, #00C4CC 100%);
-    box-shadow: 0 4px 16px rgba(13, 148, 136, 0.35);
-    transform: translateY(-1px);
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--ui-forest-hover);
   }
 
   .btn-secondary {
@@ -193,6 +197,211 @@
   .ui-control {
     @apply min-h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20;
   }
+
+  .btn-primary:disabled, .btn-secondary:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  .onboarding {
+    background: var(--ui-paper);
+    color: var(--ui-paper-ink);
+  }
+
+  .onboarding-card {
+    @apply w-full min-w-0 rounded-xl border bg-white p-5 sm:p-8;
+    border-color: var(--ui-paper-line);
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .onboarding-muted {
+    color: var(--ui-paper-muted);
+  }
+
+  .onboarding-icon {
+    @apply grid shrink-0 place-items-center rounded-xl;
+    background: var(--ui-forest-soft);
+    color: var(--ui-forest);
+  }
+
+  .onboarding-link {
+    @apply rounded-sm font-semibold underline decoration-transparent underline-offset-4 hover:decoration-current;
+    color: var(--ui-forest);
+  }
+
+  .onboarding :focus-visible, .btn-primary:focus-visible, .btn-secondary:focus-visible {
+    outline: 2px solid var(--ui-forest);
+    outline-offset: 3px;
+  }
+
+  .onboarding .ui-control {
+    color: var(--ui-paper-ink);
+    border-color: #808e83;
+  }
+
+  .onboarding .ui-control::placeholder {
+    color: var(--ui-paper-muted);
+  }
+
+  .onboarding .ui-control:focus {
+    border-color: var(--ui-forest);
+    box-shadow: 0 0 0 1px var(--ui-forest);
+  }
+
+  .onboarding .ui-control[type="file"] {
+    @apply overflow-hidden py-2;
+  }
+
+  .onboarding .ui-control::file-selector-button {
+    @apply mr-2 rounded-md border-0 px-2 py-1 text-sm font-semibold;
+    background: var(--ui-forest-soft);
+    color: var(--ui-forest);
+  }
+
+  .ui-feedback-success {
+    @apply rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900;
+  }
+
+  .ui-feedback-error {
+    @apply break-words rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900;
+  }
+
+  .portal-surface {
+    background: var(--ui-paper);
+    color: var(--ui-paper-ink);
+  }
+
+  .member-main {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 1023px) {
+    html:has(.member-portal) {
+      scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .member-main { padding-bottom: 2rem; }
+  }
+
+  .portal-heading {
+    @apply border-b pb-4;
+    border-color: var(--ui-paper-line);
+  }
+
+  .portal-sidebar, .member-shortcuts {
+    border-color: var(--ui-paper-line);
+  }
+
+  .member-shortcuts {
+    padding-bottom: max(.375rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .portal-label {
+    @apply text-sm font-semibold;
+    color: var(--ui-forest);
+  }
+
+  .portal-nav-link, .member-shortcut {
+    color: var(--ui-paper-muted);
+  }
+
+  .portal-nav-link:hover, .portal-nav-link[aria-current],
+  .member-shortcut:hover, .member-shortcut[aria-current] {
+    background-color: var(--ui-forest-soft);
+    color: var(--ui-forest);
+  }
+
+  .portal-nav-link[aria-current], .member-shortcut[aria-current] {
+    @apply font-bold;
+    box-shadow: inset 0 -2px var(--ui-forest);
+  }
+
+  .portal-surface .ui-panel {
+    min-width: 0;
+    border-color: var(--ui-paper-line);
+  }
+
+  .portal-surface .ui-control,
+  .staff-portal :where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"])) {
+    min-width: 0;
+    max-width: 100%;
+    border-color: #808e83;
+  }
+
+  .portal-surface .ui-control::placeholder {
+    color: var(--ui-paper-muted);
+  }
+
+  .portal-surface .ui-control:focus {
+    border-color: var(--ui-forest);
+    box-shadow: 0 0 0 1px var(--ui-forest);
+  }
+
+  .portal-surface .ui-control[type="file"] {
+    @apply overflow-hidden py-2;
+  }
+
+  .portal-surface :focus-visible {
+    outline: 2px solid var(--ui-forest);
+    outline-offset: 2px;
+  }
+
+  .status-chip {
+    @apply inline-flex w-fit max-w-full items-center rounded-md px-2.5 py-1 text-xs font-semibold leading-tight;
+  }
+
+  .workspace-filters {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .workspace-filter {
+    @apply inline-flex min-h-11 items-center rounded-md border bg-white px-3 py-2 text-sm font-medium;
+    border-color: var(--ui-paper-line);
+    color: var(--ui-paper-ink);
+  }
+
+  .workspace-filter:hover,
+  .workspace-filter[aria-current] {
+    border-color: var(--ui-forest);
+    background: var(--ui-forest-soft);
+    color: var(--ui-forest);
+  }
+
+  .workspace-filter[aria-current] {
+    @apply font-semibold;
+    box-shadow: inset 0 -2px var(--ui-forest);
+  }
+
+  .workspace-row {
+    @apply grid min-w-0 gap-3 rounded-lg border bg-white p-3 sm:p-4;
+    border-color: var(--ui-paper-line);
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-row:hover { border-color: var(--ui-forest); }
+  .workspace-row:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+
+  .workspace-summary {
+    @apply grid grid-cols-[minmax(0,1fr)] gap-3 border-t pt-3 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)];
+    border-color: var(--ui-paper-line);
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-summary dt {
+    @apply mb-1 text-xs font-semibold;
+    color: var(--ui-paper-muted);
+  }
+
+  .workspace-summary dd { @apply min-w-0; }
+
+  .workspace-owner {
+    @apply flex min-w-0 flex-wrap items-end gap-3 border-t pt-3;
+    border-color: var(--ui-paper-line);
+  }
+
+  .workspace-owner label { @apply min-w-0 max-w-full; }
 
   .skip-link {
     @apply fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-navy-950 px-4 py-3 text-sm font-bold text-white shadow-lg transition-transform focus:translate-y-0;

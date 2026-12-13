@@ -29,8 +29,11 @@ export function FooterSection() {
       <div className={styles.legal}>
         <p>&copy; {new Date().getFullYear()} RKISPro Private Limited</p>
         <nav aria-label="Policies">
-          <Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
-          <Link href="/cookies">Cookies</Link><Link href="/refunds">Refunds</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/cookies">Cookies</Link>
+          <Link href="/refunds">Refunds</Link>
+          <Link href="/vendor-agreement">Vendor agreement</Link>
         </nav>
       </div>
     </footer>

@@ -17,7 +17,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center gap-6 bg-canvas px-4 text-center">
+    <main className="onboarding flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-8 text-center">
       <div className="rounded-xl border border-red-200 bg-red-50 p-4">
         <AlertCircle className="h-10 w-10 text-red-600" aria-hidden="true" />
       </div>
@@ -25,11 +25,11 @@ export default function Error({
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Something went wrong
         </h1>
-        <p className="text-slate-600">
-          An unexpected error occurred. Please retry or return to the workspace.
+        <p className="onboarding-muted">
+          An unexpected error occurred. Please try again or return to the homepage.
         </p>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <button
           onClick={() => reset()}
           className="btn-primary"
@@ -40,7 +40,7 @@ export default function Error({
           href="/"
           className="btn-secondary"
         >
-          Return Home
+          Back to home
         </Link>
       </div>
     </main>
